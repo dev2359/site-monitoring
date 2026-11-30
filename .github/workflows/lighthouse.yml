@@ -64,7 +64,10 @@ jobs:
       - name: Install Lighthouse CI
         run: npm install -g @lhci/cli
 
+      # URL 하나가 깨져도 나머지 URL 의 결과는 건져낸다 — 아래 Salvage step 참고.
       - name: Run Lighthouse (${{ matrix.device }} / ${{ matrix.scope }})
+        id: lh
+        continue-on-error: true
         env:
           LH_SCOPE: ${{ matrix.scope }}
         run: |
@@ -74,12 +77,52 @@ jobs:
             lhci autorun --config=lighthouserc_mobile.js
           fi
 
+      # lhci autorun 은 collect -> assert -> upload 순서로 돌고, results/<device> 를 채우는
+      # 것은 마지막 upload 단계다. 그래서 collect 가 URL 하나에서 죽으면 upload 가 아예 돌지
+      # 않아, 이미 성공한 나머지 URL 의 결과까지 통째로 사라진다.
+      #   2026-11-25 mobile/global: 14 개 중 14 번째 URL 이 NO_FCP 로 깨져 65 회분 폐기
+      #   2026-10-25 mobile/global: 같은 URL (lactomedi.jp/products/パヒュームミスト)
+      #
+      # 다만 collect 는 run 하나가 끝날 때마다 .lighthouseci/lhr-*.json 으로 즉시 기록하고
+      # (@lhci/cli 0.16 collect.js:130 saveLHR), 그 디렉터리는 collect 시작 시점에만
+      # 비워지므로 (collect.js:246) 실패 직전까지의 결과가 디스크에 그대로 남아 있다.
+      # 버려지는 게 아니라 옮겨지지 않을 뿐이라, 여기서 직접 옮겨 담는다.
+      #
+      # extract-scores.js 는 manifest 가 없으면 개별 LHR json 을 파싱하고(:312~), 날것의
+      # LHR 도 categories 를 가지므로 그대로 읽힌다. 바로 아래 Remove manifest 때문에
+      # 정상 회차에도 어차피 같은 fallback 경로를 타므로 처리 방식이 달라지지 않는다.
+      # html 은 extract-scores 가 쓰지 않고 용량만 크므로 json 만 가져온다.
+      - name: Salvage collected reports (lhci failed)
+        if: steps.lh.outcome == 'failure'
+        run: |
+          mkdir -p "results/${{ matrix.device }}"
+          n=0
+          for f in .lighthouseci/lhr-*.json; do
+            [ -e "$f" ] || continue
+            cp "$f" "results/${{ matrix.device }}/$(basename "$f")"
+            n=$((n + 1))
+          done
+          echo "회수한 LHR: $n 개"
+          if [ "$n" -eq 0 ]; then
+            echo "::error title=측정 전체 실패::${{ matrix.device }}/${{ matrix.scope }} — 회수할 결과가 없습니다."
+            exit 1
+          fi
+          echo "::warning title=부분 측정::${{ matrix.device }}/${{ matrix.scope }} — lhci 가 중단되어 run $n 개만 회수했습니다. 일부 URL 이 이번 회차 표에서 빠집니다."
+
+          # summarize_and_notify 가 "이 scope 는 URL 단위로 불완전하다" 를 알 수 있게 표식을
+          # 남긴다. artifact 에 같이 올라가고, .json 이 아니라 extract-scores 는 무시한다.
+          echo "$n" > "results/${{ matrix.device }}/_salvage-${{ matrix.device }}-${{ matrix.scope }}.txt"
+
       # scope 별 결과를 같은 results/<device> 로 merge 할 때 manifest.json 이 충돌하므로 제거.
       # extract-scores.js 는 manifest 가 없으면 개별 LHR json 을 파싱 (동일 결과).
+      # lhci 가 실패한 경우엔 애초에 manifest 가 생기지 않는다 (rm -f 라 무해).
       - name: Remove manifest (avoid cross-scope collision)
+        if: ${{ !cancelled() }}
         run: rm -f results/${{ matrix.device }}/manifest.json
 
+      # lhci 실패 시에도 회수분을 올려야 하므로 !cancelled().
       - name: Upload results
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
           name: lh-${{ matrix.device }}-${{ matrix.scope }}
@@ -175,6 +218,21 @@ jobs:
             echo "::warning title=부분 회차::측정 누락 scope: $missing"
           fi
 
+          # scope 는 살아 있지만 그 안에서 URL 일부가 빠진 경우 — lighthouse job 의
+          # Salvage step 이 남긴 표식을 읽는다. 위 missing 과 성격이 달라 따로 집계한다.
+          partial=""
+          for f in results/desktop/_salvage-*.txt results/mobile/_salvage-*.txt; do
+            [ -e "$f" ] || continue
+            b="$(basename "$f" .txt)"            # _salvage-mobile-global
+            b="${b#_salvage-}"                   # mobile-global
+            partial="$partial ${b%-*}/${b##*-}(run $(cat "$f") 회수)"
+          done
+          partial="$(echo $partial)"
+          echo "partial=$partial" >> "$GITHUB_OUTPUT"
+          if [ -n "$partial" ]; then
+            echo "::warning title=URL 일부 누락::$partial"
+          fi
+
       # 전부 실패했다면 요약할 것이 없다 — 빈 스냅샷을 조용히 커밋하지 말고 여기서 멈춘다.
       - name: Fail if nothing was measured
         run: |
@@ -191,6 +249,7 @@ jobs:
       - name: Save + Commit history snapshot
         env:
           MISSING: ${{ steps.scopes.outputs.missing }}
+          PARTIAL: ${{ steps.scopes.outputs.partial }}
         run: |
           TS=$(date -u +'%Y-%m-%d-%H%M%S')
           mkdir -p history
@@ -209,6 +268,9 @@ jobs:
           if [ -n "$MISSING" ]; then
             MSG="$MSG (부분 회차 — 누락: $MISSING)"
           fi
+          if [ -n "$PARTIAL" ]; then
+            MSG="$MSG (URL 일부 누락: $PARTIAL)"
+          fi
           git commit -m "$MSG" || echo "No changes"
           git push
 
@@ -218,12 +280,22 @@ jobs:
       - name: Publish comparison table to Job Summary
         env:
           MISSING: ${{ steps.scopes.outputs.missing }}
+          PARTIAL: ${{ steps.scopes.outputs.partial }}
         run: |
           if [ -n "$MISSING" ]; then
             {
               echo "> ⚠️ **부분 회차** — 측정 누락 scope: \`$MISSING\`"
               echo ">"
               echo "> 해당 scope 의 호스트는 이번 회차 표에서 비어 있습니다. 성능 하락이 아닙니다."
+              echo ""
+            } >> $GITHUB_STEP_SUMMARY
+          fi
+          if [ -n "$PARTIAL" ]; then
+            {
+              echo "> ⚠️ **URL 일부 누락** — \`$PARTIAL\`"
+              echo ">"
+              echo "> lhci 가 중간에 멈춰 그 scope 의 일부 URL 만 측정됐습니다."
+              echo "> 빠진 URL 은 이번 회차 표에서 비어 있습니다. 성능 하락이 아닙니다."
               echo ""
             } >> $GITHUB_STEP_SUMMARY
           fi
