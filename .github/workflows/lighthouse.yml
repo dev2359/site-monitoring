@@ -89,6 +89,16 @@ jobs:
   summarize_and_notify:
     runs-on: ubuntu-latest
     needs: [lighthouse]
+    # needs 의 기본 동작은 "선행 job 이 전부 success 일 때만 실행" 이다. 그래서 matrix 4 개 중
+    # 하나만 실패해도 — 나머지 3 개가 정상적으로 측정을 마쳤어도 — 이 job 이 skip 되어
+    # 회차 전체가 버려졌다 (2026-11-25 / 11-29 두 회차가 이렇게 날아갔다).
+    #
+    # 측정 실패는 대부분 한 scope 한정이다 (global 의 NO_FCP, 러너 재시작 등). 누락 호스트는
+    # build-3m-table.js 에서 null 로 채워지고 delta 계산이 자동 skip 되므로 부분 스냅샷이
+    # 추세를 왜곡하지 않는다. 남은 3/4 를 살리는 쪽이 0/4 보다 언제나 낫다.
+    #
+    # run 자체가 취소된 경우(concurrency cancel-in-progress)에만 건너뛴다.
+    if: ${{ !cancelled() }}
 
     steps:
       - name: Checkout repository
@@ -112,8 +122,13 @@ jobs:
           fi
 
       # matrix 의 4 artifact 를 device 별로 merge (domestic + global 합침).
+      #
+      # 한 device 의 두 scope 가 모두 실패하면 pattern 에 매칭되는 artifact 가 없어 이 step 이
+      # 에러를 낸다. 그래도 반대쪽 device 는 살려야 하므로 실패를 허용하고,
+      # "아무것도 못 받았는가" 는 아래 Fail if nothing was measured 에서 한 번에 판정한다.
       - name: Download Desktop Results (merge scopes)
         uses: actions/download-artifact@v4
+        continue-on-error: true
         with:
           pattern: lh-desktop-*
           path: results/desktop
@@ -121,6 +136,7 @@ jobs:
 
       - name: Download Mobile Results (merge scopes)
         uses: actions/download-artifact@v4
+        continue-on-error: true
         with:
           pattern: lh-mobile-*
           path: results/mobile
@@ -133,10 +149,48 @@ jobs:
           echo "=== results/mobile ==="
           ls -al results/mobile || true
 
+      # 어떤 scope 가 빠졌는지 반드시 남긴다. 부분 회차를 완전한 회차로 읽으면
+      # "호스트가 비어 있음" 을 성능 급락으로 오해하게 된다.
+      - name: Detect missing scopes
+        id: scopes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+          REPO: ${{ github.repository }}
+        run: |
+          have=" $(gh api "repos/$REPO/actions/runs/$RUN_ID/artifacts" --paginate --jq '.artifacts[].name' | tr '\n' ' ') "
+          echo "수집된 artifact:$have"
+          missing=""
+          for d in desktop mobile; do
+            for s in domestic global; do
+              case "$have" in
+                *" lh-$d-$s "*) ;;
+                *) missing="$missing $d/$s" ;;
+              esac
+            done
+          done
+          missing="$(echo $missing)"
+          echo "missing=$missing" >> "$GITHUB_OUTPUT"
+          if [ -n "$missing" ]; then
+            echo "::warning title=부분 회차::측정 누락 scope: $missing"
+          fi
+
+      # 전부 실패했다면 요약할 것이 없다 — 빈 스냅샷을 조용히 커밋하지 말고 여기서 멈춘다.
+      - name: Fail if nothing was measured
+        run: |
+          n=$(find results/desktop results/mobile -type f 2>/dev/null | wc -l)
+          echo "수집된 결과 파일: $n 개"
+          if [ "$n" -eq 0 ]; then
+            echo "::error title=측정 전멸::모든 scope 가 실패했습니다 — 스냅샷을 만들지 않습니다."
+            exit 1
+          fi
+
       - name: Extract scores + build summary
         run: node extract-scores.js
         
       - name: Save + Commit history snapshot
+        env:
+          MISSING: ${{ steps.scopes.outputs.missing }}
         run: |
           TS=$(date -u +'%Y-%m-%d-%H%M%S')
           mkdir -p history
@@ -149,14 +203,30 @@ jobs:
           cp results/summary.json history/$TS.json
 
           git add history/$TS.json
-          git commit -m "chore: lighthouse snapshot $TS" || echo "No changes"
+          # 부분 회차는 커밋 메시지에 남긴다 — 나중에 history 를 거슬러 볼 때
+          # 왜 그 회차에 특정 호스트가 비어 있는지 git log 만으로 알 수 있어야 한다.
+          MSG="chore: lighthouse snapshot $TS"
+          if [ -n "$MISSING" ]; then
+            MSG="$MSG (부분 회차 — 누락: $MISSING)"
+          fi
+          git commit -m "$MSG" || echo "No changes"
           git push
 
       - name: Build 3-month comparison table (all URLs)
         run: node build-3m-table.js
 
       - name: Publish comparison table to Job Summary
+        env:
+          MISSING: ${{ steps.scopes.outputs.missing }}
         run: |
+          if [ -n "$MISSING" ]; then
+            {
+              echo "> ⚠️ **부분 회차** — 측정 누락 scope: \`$MISSING\`"
+              echo ">"
+              echo "> 해당 scope 의 호스트는 이번 회차 표에서 비어 있습니다. 성능 하락이 아닙니다."
+              echo ""
+            } >> $GITHUB_STEP_SUMMARY
+          fi
           cat results/compare-3m-all.md >> $GITHUB_STEP_SUMMARY
 
       - name: Build Week-over-Week comparison table
