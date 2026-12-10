@@ -145,6 +145,21 @@ cd "$RUNNER_HOME"
 ./svc.sh status || true
 cd - >/dev/null
 
+# needrestart 가 러너를 자동 재시작하지 않게 한다.
+# 이 VM 은 주 2회만 켜져서 부팅 30분쯤 뒤 unattended-upgrades 가 밀린 업데이트를 설치하는데,
+# 그 직후 needrestart 가 러너 서비스를 재시작해 실행 중인 측정 job 을 죽였다
+# (2026-11-29, 2026-12-06 회차 — journal 로 확인). 러너는 매 부팅마다 새로 뜨므로
+# 재시작하지 않아도 다음 부팅에 새 라이브러리를 쓴다. 되돌리려면 이 파일을 지우면 된다.
+log "needrestart 자동 재시작 대상에서 러너 제외"
+if [[ -d /etc/needrestart/conf.d ]]; then
+  cat > /etc/needrestart/conf.d/lh-runner.conf <<'EOF'
+$nrconf{override_rc}{qr(^actions\.runner\..+\.service$)} = 0;
+EOF
+  chmod 644 /etc/needrestart/conf.d/lh-runner.conf
+else
+  echo "  needrestart 미설치 — 건너뜀"
+fi
+
 # ── 8. 스모크 테스트 ─────────────────────────────────────────────────────────
 # 워크플로를 돌리기 전에 이 VM 에서 Chrome+Lighthouse 가 실제로 동작하는지 확인한다.
 # 여기서 실패하면 워크플로도 반드시 실패한다.

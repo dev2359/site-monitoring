@@ -12,12 +12,19 @@
 # 실행: root 또는 sudo. setup-runner.sh 이후에 한 번만.
 #
 # 환경변수:
+#   IDLE_SHUTDOWN  (기본 0)   1 이면 유휴 종료 타이머를 켠다. 0 이면 설치만 하고 꺼둔다
 #   IDLE_MINUTES   (기본 30)  연속 유휴 시간이 이만큼이면 종료
-#   GRACE_MINUTES  (기본 90)  부팅 후 이 시간 동안은 유휴 판정을 하지 않음
-#   MAX_UPTIME_MIN (기본 360) 부팅 후 이 시간이 지나면 무조건 종료 (백스톱)
+#   GRACE_MINUTES  (기본 270) 부팅 후 이 시간 동안은 유휴 판정을 하지 않음
+#   MAX_UPTIME_MIN (기본 540) 부팅 후 이 시간이 지나면 무조건 종료 (백스톱)
 #   CHECK_MINUTES  (기본 5)   유휴 점검 주기
 #
 set -euo pipefail
+
+# 유휴 종료는 기본으로 꺼둔다 (2026-12-04 결정, 12-07 운영 VM 에 적용).
+# 종료는 관리자 스케줄(KST 월·목 10:00)이 맡고, 이 스크립트는 절대 상한 백스톱만 건다.
+# 이유: GitHub 예약 실행이 5시간 넘게 늦은 회차마다 VM 이 유휴 판정으로 먼저 꺼져
+# 2026-10-07~11-22 사이 8회를 통째로 날렸다. 외부 종료 스케줄이 없는 환경에서만 1 로 켤 것.
+IDLE_SHUTDOWN="${IDLE_SHUTDOWN:-0}"
 
 # 기본값은 2026-09-09 / 09-13 두 회차의 실측 타이밍으로 확정한 값이다 (추정치 아님).
 #
@@ -152,7 +159,13 @@ WantedBy=timers.target
 EOF
 
 systemctl daemon-reload
-systemctl enable --now lh-idle-shutdown.timer
+if [[ "$IDLE_SHUTDOWN" == "1" ]]; then
+  systemctl enable --now lh-idle-shutdown.timer
+  IDLE_STATE="켜짐 — 연속 ${IDLE_MINUTES}분 유휴 시 종료 (${CHECK_MINUTES}분마다 점검, 부팅 후 ${GRACE_MINUTES}분은 보류)"
+else
+  systemctl disable --now lh-idle-shutdown.timer 2>/dev/null || true
+  IDLE_STATE="꺼짐 (IDLE_SHUTDOWN=1 로 다시 실행하면 켜짐)"
+fi
 
 # max-uptime 은 --now 로 켜지 않는다. OnBootSec 기준 시각이 이미 지난 상태(예: 오래 가동 중인
 # 인스턴스에 설치)에서 --now 를 주면 타이머가 즉시 발화해 그 자리에서 전원이 내려간다.
@@ -170,15 +183,12 @@ cat <<EOF
 
 $(printf '\033[1;32m✔ 완료\033[0m')
 
-  유휴 종료 : 연속 ${IDLE_MINUTES}분 유휴 시 (${CHECK_MINUTES}분마다 점검)
-  유예 구간 : 부팅 후 ${GRACE_MINUTES}분 — 스케줄 지연 흡수용, 이 동안은 종료하지 않음
-  절대 상한 : 부팅 후 ${MAX_UPTIME_MIN}분
+  유휴 종료 : ${IDLE_STATE}
+  절대 상한 : 부팅 후 ${MAX_UPTIME_MIN}분이면 무조건 종료
 
-예상 가동 시간 (회차당)
-  지연 없음    00:45 부팅 → 03:00 측정 완료 → 03:30 종료 = 약 2.75시간
-  30분 지연    01:30 시작  → 03:30 완료      → 04:00 종료 = 약 3.25시간
-  job 미도착   유예 90분 + 유휴 30분                        = 약 2시간
-  → 월 8회 기준 약 24시간
+가동 시간 (회차당)
+  유휴 종료 꺼짐 : 외부 종료 스케줄 또는 절대 상한(${MAX_UPTIME_MIN}분) 중 먼저 오는 쪽까지
+  유휴 종료 켜짐 : job 이 없으면 부팅 후 약 $(( GRACE_MINUTES + IDLE_MINUTES ))분에 종료
 
 확인 명령
   systemctl list-timers 'lh-*'
