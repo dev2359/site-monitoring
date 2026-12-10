@@ -1,0 +1,108 @@
+name: AI Suggestions Preview
+
+# 지난 회차의 측정 결과로 AI 제안과 Slack 메시지를 *다시 만들어 보기만* 한다.
+# Slack 전송, 스냅샷 커밋, Notion 동기화는 하지 않는다.
+#
+# 용도: generate-ai-suggestions.js 의 프롬프트/근거를 고친 뒤 다음 회차(월·목 새벽)를
+# 기다리지 않고 결과를 확인한다. 측정은 2시간 반이 걸리지만 이건 2~3분이면 끝난다.
+#
+# 결과: 이 run 의 Job Summary 와 artifact(ai-preview) 에 남는다.
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "근거로 쓸 Lighthouse Monitoring run 의 ID (URL 의 /runs/ 뒤 숫자)"
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Download Desktop Results
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: lh-desktop-*
+          path: results/desktop
+          merge-multiple: true
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Download Mobile Results
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: lh-mobile-*
+          path: results/mobile
+          merge-multiple: true
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+
+      # summary.json / ai-input.json / applied-eval.json 은 그 회차가 만든 것을 그대로 쓴다.
+      # (다시 계산하면 history 가 그 사이 늘어나 효과 검증 결과가 달라질 수 있다.)
+      - name: Download that run's summary
+        uses: actions/download-artifact@v4
+        with:
+          name: lighthouse-summary-and-slack
+          path: results
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Download that run's compare tables
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: lighthouse-compare
+          path: results
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Keep the original AI output for comparison
+        run: |
+          rm -f results/desktop/*.html results/mobile/*.html
+          if [ -f results/ai-suggestions.md ]; then mv results/ai-suggestions.md results/ai-suggestions.before.md; fi
+          rm -f results/slack-payload.json
+
+      - name: Generate AI suggestions (OpenAI)
+        run: node generate-ai-suggestions.js
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: gpt-4.1-mini
+          OPENAI_MAX_OUTPUT_TOKENS: "6000"
+
+      - name: Build Slack payload (not sent)
+        run: node build-slack-payload.js
+        env:
+          GITHUB_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ inputs.run_id }}
+
+      - name: Publish to Job Summary
+        run: |
+          {
+            echo "# AI Suggestions Preview (run ${{ inputs.run_id }} 의 데이터)"
+            echo ""
+            cat results/ai-suggestions.md
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-preview
+          path: |
+            results/ai-suggestions.md
+            results/ai-suggestions.before.md
+            results/ai-evidence.md
+            results/slack-payload.json
+          if-no-files-found: warn
