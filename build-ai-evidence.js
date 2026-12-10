@@ -87,6 +87,29 @@ function readJsonSafe(p) {
   }
 }
 
+// Lighthouse 는 snippet 의 긴 속성값을 "…" 로 자른다 (파일명이 "…89580b1.j" 로 끝난다).
+// 네트워크 요청 목록에서 같은 경로로 시작하는 요청을 찾아 전체 파일명을 복원하고,
+// 그 이미지를 누가 요청하게 만들었는지(HTML 파서 / 스크립트)도 함께 본다.
+function resolveLcpImage(a, lcpNode) {
+  const snippet = lcpNode?.snippet || "";
+  const fallback = { name: lcpNode ? shortElement(snippet || lcpNode.selector) : "", initiator: "" };
+  const m = snippet.match(/(?:\bsrc|data-background-image|data-src)="([^"]+)"/i);
+  if (!m) return fallback;
+  const part = m[1].replace(/&amp;.*$/, "").replace(/\?.*$/, "").replace(/…$/, "").replace(/^https?:/, "").replace(/^\/\//, "");
+  if (part.length < 8) return fallback;
+  const reqs = a["network-requests"]?.details?.items || [];
+  const hit = reqs.find((r) => typeof r.url === "string" && r.url.includes(part));
+  const name = hit ? hit.url.replace(/\?.*$/, "").split("/").filter(Boolean).pop().slice(0, 60) : fallback.name;
+
+  let initiator = "";
+  const path = a["prioritize-lcp-image"]?.details?.debugData?.initiatorPath;
+  if (Array.isArray(path) && path.length >= 2 && typeof path[0]?.url === "string" && path[0].url.includes(part)) {
+    const by = String(path[1]?.url || "").replace(/\?.*$/, "").split("/").filter(Boolean).pop() || "";
+    initiator = path[0].initiatorType === "script" ? `스크립트(${by.slice(0, 40)})가 요청` : path[0].initiatorType === "parser" ? "HTML 에 직접 있음" : "";
+  }
+  return { name, initiator };
+}
+
 function extractRun(root) {
   const a = root.audits || {};
   const perf = num(root.categories?.performance?.score);
@@ -94,6 +117,7 @@ function extractRun(root) {
   // LCP 요소 + 단계별 시간 (Lighthouse 12: largest-contentful-paint-element)
   const lcpItems = a["largest-contentful-paint-element"]?.details?.items || [];
   const lcpNode = lcpItems[0]?.items?.[0]?.node;
+  const lcpInfo = resolveLcpImage(a, lcpNode);
   const phases = {};
   for (const p of lcpItems[1]?.items || []) {
     if (p?.phase && num(p.timing) != null) phases[p.phase] = Math.round(p.timing);
@@ -141,7 +165,13 @@ function extractRun(root) {
     tbt: num(a["total-blocking-time"]?.numericValue),
     lcpElement: lcpNode ? clip(lcpNode.snippet || lcpNode.selector, 130) : "",
     lcpSrcHost: srcHostOf(lcpNode?.snippet),
-    lcpName: lcpNode ? shortElement(lcpNode.snippet || lcpNode.selector) : "",
+    lcpName: lcpInfo.name,
+    lcpHasFetchPriority: /fetchprior/i.test(lcpNode?.snippet || ""),
+    // loading="lazy" 뿐 아니라 lozad 같은 지연 로더(class 에 lazy/lozad, data-src·data-background-image)도 본다.
+    lcpLazy:
+      /loading="lazy"|class="[^"]*\b(lozad|lazy\w*)\b|data-background-image=/i.test(lcpNode?.snippet || "") ||
+      a["lcp-lazy-loaded"]?.score === 0,
+    lcpInitiator: lcpInfo.initiator,
     lcpPhases: phases,
     shifts,
     thirdParty,
@@ -186,14 +216,14 @@ function summarizeUrl({ device, url, runs }) {
   const lcpMap = new Map();
   for (const r of runs) {
     if (!r.lcpElement) continue;
-    if (!lcpMap.has(r.lcpElement)) lcpMap.set(r.lcpElement, { element: r.lcpElement, count: 0, lcps: [], phases: r.lcpPhases, srcHost: r.lcpSrcHost, name: r.lcpName });
+    if (!lcpMap.has(r.lcpElement)) lcpMap.set(r.lcpElement, { element: r.lcpElement, count: 0, lcps: [], phases: r.lcpPhases, srcHost: r.lcpSrcHost, name: r.lcpName, hasFetchPriority: r.lcpHasFetchPriority, lazy: r.lcpLazy, initiator: r.lcpInitiator });
     const e = lcpMap.get(r.lcpElement);
     e.count++;
     if (r.lcp != null) e.lcps.push(r.lcp);
   }
   const lcpElements = [...lcpMap.values()]
     .sort((x, y) => y.count - x.count)
-    .map((e) => ({ element: e.element, count: e.count, lcpMs: Math.round(median(e.lcps) ?? 0), phases: e.phases, srcHost: e.srcHost, name: e.name }));
+    .map((e) => ({ element: e.element, count: e.count, lcpMs: Math.round(median(e.lcps) ?? 0), phases: e.phases, srcHost: e.srcHost, name: e.name, hasFetchPriority: e.hasFetchPriority, lazy: e.lazy, initiator: e.initiator }));
 
   // 밀린 요소: 같은 selector 끼리 묶어 최대 점수와 등장 횟수.
   const shiftMap = new Map();
@@ -243,7 +273,8 @@ function summarizeUrl({ device, url, runs }) {
   //    *그대로* 써넣는다 (AI 를 거치지 않는다).
   //    근거만 주고 판단을 맡겼더니 gpt-4.1-mini 가 핵심(LCP 요소가 팝업으로 바뀜)을 빼먹었고,
   //    판정을 프롬프트로 넘겨 옮겨 쓰게 했더니 다른 URL 의 판정을 가져다 썼다 (2026-12-10 preview 2회).
-  const verdicts = [];
+  const verdictItems = []; // { text, severity } — severity 는 TL;DR 에서 URL 의 대표 판정을 고르는 데 쓴다
+  const verdicts = { push: (text, severity = 0) => verdictItems.push({ text, severity }) };
   let pageHost = "";
   try { pageHost = new URL(url).host.toLowerCase(); } catch {}
   const N = runs.length;
@@ -257,7 +288,8 @@ function summarizeUrl({ device, url, runs }) {
     const fast = lcpElements.slice().sort((x, y) => x.lcpMs - y.lcpMs)[0];
     if (slow.lcpMs >= fast.lcpMs * 1.5 && slow.lcpMs - fast.lcpMs >= 1500) {
       verdicts.push(
-        `LCP 요소가 측정마다 바뀜 — ${slow.count}/${N}회는 ${elName(slow)} 가 잡혀 ${sec(slow.lcpMs)}, ${fast.count}/${N}회는 ${elName(fast)} 가 잡혀 ${sec(fast.lcpMs)}.${isExternal(slow.srcHost) ? " 팝업/위젯이 LCP 를 가로채는 것" : ""}`
+        `LCP 요소가 측정마다 바뀜 — ${slow.count}/${N}회는 ${elName(slow)} 가 잡혀 ${sec(slow.lcpMs)}, ${fast.count}/${N}회는 ${elName(fast)} 가 잡혀 ${sec(fast.lcpMs)}.${isExternal(slow.srcHost) ? " 팝업/위젯이 LCP 를 가로채는 것" : ""}`,
+        (slow.lcpMs - fast.lcpMs) / 1000
       );
     }
   } else if (lcpElements.length === 1) {
@@ -265,7 +297,16 @@ function summarizeUrl({ device, url, runs }) {
     const ph = Object.entries(le.phases || {}).sort((x, y) => y[1] - x[1])[0];
     const total = Object.values(le.phases || {}).reduce((s, v) => s + v, 0);
     if (ph && total >= 2500 && ph[1] / total >= 0.5) {
-      verdicts.push(`LCP ${sec(total)} 중 ${sec(ph[1])} 가 ${ph[0]} — ${elName(le)}: ${PHASE_KO[ph[0]] || ph[0]}`);
+      const notes = [];
+      if (ph[0] === "Load Delay") {
+        if (/^스크립트/.test(le.initiator || "")) notes.push(le.initiator);
+        if (le.lazy) notes.push("지연 로딩 대상(lazy/lozad)");
+        if (le.hasFetchPriority) notes.push("fetchpriority 는 이미 있음 — 우선순위가 아니라 요청 시작 시점이 문제");
+      }
+      verdicts.push(
+        `LCP ${sec(total)} 중 ${sec(ph[1])} 가 ${ph[0]} — ${elName(le)}: ${PHASE_KO[ph[0]] || ph[0]}${notes.length ? `. ${notes.join(", ")}` : ""}`,
+        ph[1] / 1000
+      );
     }
   }
 
@@ -279,18 +320,19 @@ function summarizeUrl({ device, url, runs }) {
     const cause = topShift.cause
       ? `원인(Lighthouse): ${CAUSE_KO[topShift.cause] || topShift.cause}${topShift.causeDetail ? ` ${shortElement(topShift.causeDetail)}` : ""}`
       : "원인 미특정 — 이 요소 위쪽에 늦게 끼어드는 것을 확인해야 함";
-    verdicts.push(`CLS 주범: ${shortSelector(topShift.selector)} — ${how}. ${cause}`);
+    verdicts.push(`CLS 주범: ${shortSelector(topShift.selector)} — ${how}. ${cause}`, topShift.max * 20);
   }
 
   const tpSum = thirdParty.reduce((s, t) => s + t.blockingMs, 0);
   if (tr && median(tbts) >= 300 && tpSum > 0) {
-    verdicts.push(`TBT ${Math.round(median(tbts))}ms 중 서드파티 약 ${tpSum}ms — ${thirdParty.map((t) => `${t.name} ${t.blockingMs}ms`).join(", ")}`);
+    verdicts.push(`TBT ${Math.round(median(tbts))}ms 중 서드파티 약 ${tpSum}ms — ${thirdParty.map((t) => `${t.name} ${t.blockingMs}ms`).join(", ")}`, median(tbts) / 100);
   }
 
   return {
     device,
     url,
-    verdicts,
+    verdicts: verdictItems.map((v) => v.text),
+    verdictItems,
     runCount: runs.length,
     perf: pr,
     lcpMs: lr && { min: Math.round(lr.min), max: Math.round(lr.max) },
@@ -342,7 +384,8 @@ function formatOne(e, compact) {
     const ph = le.phases && Object.keys(le.phases).length
       ? ` [${Object.entries(le.phases).map(([k, v]) => `${k} ${v}ms`).join(", ")}]`
       : "";
-    L.push(`- LCP 요소 (${le.count}/${e.runCount}회, 그때 LCP ${le.lcpMs}ms): ${le.element}${e.lcpElements.length === 1 ? ph : ""}`);
+    const facts = [le.name && `파일 ${le.name}`, le.initiator, le.hasFetchPriority && "fetchpriority 이미 있음", le.lazy && "지연 로딩 대상(lazy/lozad)"].filter(Boolean);
+    L.push(`- LCP 요소 (${le.count}/${e.runCount}회, 그때 LCP ${le.lcpMs}ms): ${le.element}${e.lcpElements.length === 1 ? ph : ""}${facts.length ? ` (${facts.join(" / ")})` : ""}`);
   }
   for (const s of e.shifts) {
     const sc = s.min === s.max ? `${s.max}` : `${s.min}~${s.max}`;

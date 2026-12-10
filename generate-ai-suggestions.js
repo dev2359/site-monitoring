@@ -89,10 +89,11 @@ function collectEvidence(input) {
       mainCount: main.length,
       unstableCount: unstable.length,
       byKey: new Map(main.map((e) => [k(e), e])),
+      main,
     };
   } catch (e) {
     console.warn("⚠️ 측정 근거 추출 실패 — 근거 없이 진행:", e?.message || e);
-    return { mainText: "", unstableText: "", mainCount: 0, unstableCount: 0, byKey: new Map() };
+    return { mainText: "", unstableText: "", mainCount: 0, unstableCount: 0, byKey: new Map(), main: [] };
   }
 }
 
@@ -102,6 +103,8 @@ const EVIDENCE_RULES = `규칙(반드시 지킬 것):
 3. "⚠ 측정마다 갈림" 이 붙은 URL 은 그 사실을 첫 액션에서 먼저 말한다: 무엇이 갈리는지(값 범위), 갈리는 원인(LCP 요소가 바뀜 / 특정 요소가 밀렸다 안 밀렸다 함), 그것을 고정하는 방법.
 4. "이미지 최적화", "스크립트 지연 로드" 같은 일반론만으로 된 액션 금지. 대상(요소/파일/서드파티 이름)이 없는 액션은 쓰지 말 것.
 5. "▶ 판정" 줄은 코드가 내린 결론이고, "Top URL Actions" 의 각 URL 액션 맨 앞에 코드가 *직접* 써넣는다. 너는 판정을 다시 쓰지 말고, *그 URL 의* 판정과 근거를 해결하는 방법만 액션으로 쓴다 (2~3개, 판정 순서대로). 다른 URL 의 판정·근거를 가져다 쓰지 말 것 — URL 마다 원인이 다르다.
+9. LCP 요소 줄에 "fetchpriority 이미 있음" 이라고 돼 있으면 fetchpriority 추가를 제안하지 말 것. "스크립트(…)가 요청" 이라고 돼 있으면 그 이미지를 HTML 에 직접 넣거나 preload 하는 쪽을 제안한다.
+10. "TL;DR" 은 코드가 판정에서 뽑아 다시 쓴다. 형식만 맞춰 3줄을 쓰면 된다.
 8. 액션 줄에 "액션 1:" 같은 번호 머리말을 쓰지 말 것. "Per-site Diagnosis" 에서 같은 host 를 (Desktop)/(Mobile) 로 나눠 두 번 쓰지 말 것 — host 하나에 블록 하나.
 6. 기대 효과는 어떤 metric 이 줄어드는지 *방향만* 쓴다. "CLS 0.26→0.05", "TBT 736ms→400ms" 처럼 근거에 없는 목표 수치를 만들지 말 것.
 7. 근거의 각 줄은 서로 다른 사실이다. 섞지 말 것: "LCP 요소" 와 "가장 큰 리소스" 는 파일명이 같을 때만 같은 것이다. 밀린 요소의 "원인" 은 그 줄의 요소에만 해당한다. ms 는 시간이고 KB 는 용량이다.`;
@@ -432,9 +435,75 @@ function injectVerdicts(md, evidence) {
         continue;
       }
     }
+    if (inTop && /^\s*[-*•]\s+🔎/.test(raw)) continue; // AI 가 판정을 흉내 내 쓴 줄은 버린다 (판정은 코드만 쓴다)
     out.push(raw.replace(/^(\s*[-*•]\s+)액션\s*\d+\s*[:.]\s*/, "$1"));
   }
   return { md: out.join("\n"), injected };
+}
+
+// TL;DR 을 코드 판정으로 다시 쓴다. Perf 가 낮은 순으로 host 마다 한 줄(최대 3줄), 그 URL 에서
+// 가장 심각한 판정 하나. AI 가 쓴 TL;DR 은 "다수 host 에서 LCP·CLS·TBT 저하 심각" 같은 문장이었다.
+function rewriteTldr(md, evidence, input) {
+  const perfOf = new Map(
+    (Array.isArray(input.slackTargets) ? input.slackTargets : []).map((t) => [
+      `${t.device}|${String(t.url || "").replace(/\/+$/, "").toLowerCase()}`,
+      typeof t.performance === "number" ? Math.round(t.performance * 100) : null,
+    ])
+  );
+  const k = (e) => `${e.device}|${String(e.url || "").replace(/\/+$/, "").toLowerCase()}`;
+  const cands = (evidence?.main || [])
+    .filter((e) => (e.verdictItems || []).length > 0)
+    .map((e) => ({ e, perf: perfOf.get(k(e)) ?? (e.perf ? Math.round((e.perf.min + e.perf.max) / 2) : 100) }))
+    .sort((x, y) => x.perf - y.perf);
+  const seen = new Set();
+  const bullets = [];
+  for (const { e, perf } of cands) {
+    let host = "", pathName = "";
+    try { const u = new URL(e.url); host = u.host; pathName = u.pathname + u.search; } catch { continue; }
+    if (seen.has(host)) continue;
+    seen.add(host);
+    const top = e.verdictItems.slice().sort((x, y) => y.severity - x.severity)[0];
+    const tail = pathName.length > 26 ? `/…${pathName.slice(-22)}` : pathName;
+    const where = pathName && pathName !== "/" ? `${host}${tail}` : host;
+    bullets.push(`- ${where} (${e.device === "mobile" ? "Mobile" : "Desktop"}, Perf ${perf}): ${top.text}`);
+    if (bullets.length >= 3) break;
+  }
+  if (!bullets.length) return { md, rewritten: false };
+
+  const lines = String(md).split(/\r?\n/);
+  const start = lines.findIndex((l) => /^##\s+TL;DR/i.test(l.trim()));
+  if (start < 0) return { md: `## TL;DR\n${bullets.join("\n")}\n\n${md}`, rewritten: true };
+  let end = lines.findIndex((l, i) => i > start && /^##\s+/.test(l.trim()));
+  if (end < 0) end = lines.length;
+  return { md: [...lines.slice(0, start + 1), ...bullets, "", ...lines.slice(end)].join("\n"), rewritten: true };
+}
+
+// AI 가 쓴 줄 가운데 프롬프트에 없던 파일명을 인용한 줄을 지운다 ("main.js 등에서…" 같은 것).
+// 파일명만 본다 — 문장의 옳고 그름은 판단하지 않는다. 판정(🔎)을 써넣기 전에 돌린다.
+function dropUngroundedBullets(md, groundText) {
+  const ground = String(groundText).toLowerCase();
+  const FILE_RE = /[\w.\-%]+\.(?:js|css|png|jpe?g|webp|gif|svg|woff2?|mp4|php)\b/gi;
+  const known = (name) => {
+    const n = name.toLowerCase().replace(/^[.\-%]+/, ""); // "...file.jpg" 처럼 줄임표가 붙은 것
+    if (!n || ground.includes(n)) return true;
+    const stem = n.replace(/\.[a-z0-9]+$/, "");
+    return stem.length >= 12 && ground.includes(stem.slice(0, 16)); // Lighthouse 가 자른 이름
+  };
+  const dropped = [];
+  const out = [];
+  for (const raw of String(md).split(/\r?\n/)) {
+    const isBullet = /^\s*[-*•]\s+/.test(raw);
+    const isField = /^\s*[-*•]\s+\*\*/.test(raw); // "- **현황:**" 같은 항목 머리는 건드리지 않는다
+    if (isBullet && !isField) {
+      const bad = (raw.match(FILE_RE) || []).filter((nm) => !known(nm));
+      if (bad.length) {
+        dropped.push({ line: raw.trim(), files: bad });
+        continue;
+      }
+    }
+    out.push(raw);
+  }
+  return { md: out.join("\n"), dropped };
 }
 
 function fallbackMarkdown(err) {
@@ -555,8 +624,18 @@ async function main() {
       }
     }
 
+    // 순서: 근거 없는 파일명을 쓴 AI 줄 제거 → 코드 판정 써넣기 → TL;DR 다시 쓰기.
+    const grounded = dropUngroundedBullets(md, prompt);
+    md = grounded.md;
+    if (grounded.dropped.length) {
+      console.warn(`⚠️ 프롬프트에 없는 파일명을 인용한 AI 줄 ${grounded.dropped.length}개 제거:`);
+      grounded.dropped.forEach((d) => console.warn(`   - [${d.files.join(", ")}] ${d.line.slice(0, 140)}`));
+    }
     const inj = injectVerdicts(md, evidence);
     md = inj.md;
+    const tl = rewriteTldr(md, evidence, input);
+    md = tl.md;
+    console.log(`ℹ️ TL;DR ${tl.rewritten ? "코드 판정으로 다시 씀" : "AI 출력 유지 (판정 없음)"}`);
     console.log(`ℹ️ 코드 판정 ${inj.injected}줄을 Top URL Actions 에 써넣음`);
 
     const out = md.includes("## TL;DR") ? md : `# AI Suggestions\n\n${md}`;
