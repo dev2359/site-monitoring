@@ -106,6 +106,7 @@ const EVIDENCE_RULES = `규칙(반드시 지킬 것):
 5. "▶ 판정" 줄은 코드가 내린 결론이고, "Top URL Actions" 의 각 URL 액션 맨 앞에 코드가 *직접* 써넣는다. 너는 판정을 다시 쓰지 말고, *그 URL 의* 판정과 근거를 해결하는 방법만 액션으로 쓴다 (2~3개, 판정 순서대로). 다른 URL 의 판정·근거를 가져다 쓰지 말 것 — URL 마다 원인이 다르다.
 9. LCP 요소 줄에 "fetchpriority 이미 있음" 이라고 돼 있으면 fetchpriority 추가를 제안하지 말 것. "스크립트(…)가 요청" 이라고 돼 있으면 그 이미지를 HTML 에 직접 넣거나 preload 하는 쪽을 제안한다.
 10. "TL;DR" 은 코드가 판정에서 뽑아 다시 쓴다. 형식만 맞춰 3줄을 쓰면 된다.
+11. <img src="..."> 같은 HTML 태그를 쓰지 말 것. 요소는 파일명이나 selector 로 가리킨다.
 8. 액션 줄에 "액션 1:" 같은 번호 머리말을 쓰지 말 것. "Per-site Diagnosis" 에서 같은 host 를 (Desktop)/(Mobile) 로 나눠 두 번 쓰지 말 것 — host 하나에 블록 하나.
 6. 기대 효과는 어떤 metric 이 줄어드는지 *방향만* 쓴다. "CLS 0.26→0.05", "TBT 736ms→400ms" 처럼 근거에 없는 목표 수치를 만들지 말 것.
 7. 근거의 각 줄은 서로 다른 사실이다. 섞지 말 것: "LCP 요소" 와 "가장 큰 리소스" 는 파일명이 같을 때만 같은 것이다. 밀린 요소의 "원인" 은 그 줄의 요소에만 해당한다. ms 는 시간이고 KB 는 용량이다.`;
@@ -523,6 +524,20 @@ function dropUngroundedBullets(md, evidence, fallbackText) {
   return { md: out.join("\n"), dropped };
 }
 
+// AI 가 액션에 쓴 `<img src="...">` 같은 HTML 태그를 코드 표기(백틱)로 감싼다.
+// 그대로 두면 GitHub Job Summary 가 진짜 이미지로 그리려다 깨진 이미지(엑박)를 보여준다.
+function neutralizeHtmlTags(md) {
+  return String(md)
+    .split(/\r?\n/)
+    .map((line) =>
+      line
+        .split("`")
+        .map((seg, i) => (i % 2 === 0 ? seg.replace(/<\/?[a-zA-Z][^<>\n]*>/g, (m) => `\`${m}\``) : seg))
+        .join("`")
+    )
+    .join("\n");
+}
+
 function fallbackMarkdown(err) {
   return `# AI Suggestions (fallback)
 
@@ -653,6 +668,7 @@ async function main() {
     const tl = rewriteTldr(md, evidence, input);
     md = tl.md;
     console.log(`ℹ️ TL;DR ${tl.rewritten ? "코드 판정으로 다시 씀" : "AI 출력 유지 (판정 없음)"}`);
+    md = neutralizeHtmlTags(md);
     console.log(`ℹ️ 코드 판정 ${inj.injected}줄을 Top URL Actions 에 써넣음`);
 
     const out = md.includes("## TL;DR") ? md : `# AI Suggestions\n\n${md}`;

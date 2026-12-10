@@ -88,6 +88,13 @@ function countByStatus(items, warn01, crit01) {
   return { ok, warn, crit, unknown };
 }
 
+// Slack mrkdwn 은 <...> 를 링크/멘션 문법으로 읽는다. AI·판정 문장에는 `<img src="...">` 나
+// selector 의 ">" 가 들어가므로, 그대로 보내면 글자가 사라지거나 깨진 링크가 된다.
+// Slack 규칙대로 &, <, > 세 글자만 바꾼다 (코드가 만드는 <url|text> 링크에는 쓰지 않는다).
+function slackEscape(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
 /**
  * Parse AI markdown produced by generate-ai-suggestions.js (new structured format).
  * Extracts:
@@ -111,7 +118,7 @@ function parseAiMarkdown(md) {
       const t = lines[i].trim();
       if (/^##\s+/.test(t)) break;
       const bullet = t.match(/^[-*•]\s+(.+)$/);
-      if (bullet) tldr.push(bullet[1].trim());
+      if (bullet) tldr.push(slackEscape(bullet[1].trim()));
       if (tldr.length >= 3) break;
     }
   }
@@ -166,7 +173,7 @@ function parseAiMarkdown(md) {
 
       if (inActions) {
         const bullet = raw.match(/^\s*[-*•]\s+(.+)$/);
-        if (bullet) current.actions.push(bullet[1].trim().replace(/\*\*/g, ""));
+        if (bullet) current.actions.push(slackEscape(bullet[1].trim().replace(/\*\*/g, "")));
       }
     }
     pushCurrent();
