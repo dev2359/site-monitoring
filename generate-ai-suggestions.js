@@ -9,12 +9,15 @@
 
 const fs = require("fs");
 const path = require("path");
+const { buildEvidence, formatEvidence } = require("./build-ai-evidence");
 
 const IN_PATH = path.join("results", "ai-input.json");
 const OUT_PATH = path.join("results", "ai-suggestions.md");
 const APPLIED_PATH = process.env.APPLIED_ACTIONS_PATH || "applied-actions.md";
 // evaluate-applied-actions.js 가 만든 코드 기반 효과 검증 결과 (있으면 fact 로 주입).
 const APPLIED_EVAL_PATH = path.join("results", "applied-eval.json");
+// AI 에 넘긴 측정 근거를 그대로 남긴다 (AI 답이 이상할 때 무엇을 보고 답했는지 확인용).
+const EVIDENCE_OUT_PATH = path.join("results", "ai-evidence.md");
 
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 
@@ -68,7 +71,38 @@ function writeText(p, text) {
   fs.writeFileSync(p, text, "utf-8");
 }
 
-function buildPrompt(input, appliedFiltered, appliedEval) {
+// 리포트에서 뽑은 측정 근거. slackTargets 는 전부 상세히, 나머지 문제 URL 은 측정마다 갈리는
+// 것만 축약해서 넣는다 (전부 넣으면 프롬프트가 100KB 를 넘는다).
+// 리포트를 못 읽으면 빈 문자열 — 근거 없이 기존 방식대로 진행한다.
+function collectEvidence(input) {
+  try {
+    const targets = Array.isArray(input.slackTargets) ? input.slackTargets : [];
+    const problems = Array.isArray(input.problems) ? input.problems : [];
+    const k = (t) => `${t.device}|${String(t.url || "").replace(/\/+$/, "").toLowerCase()}`;
+    const targetKeys = new Set(targets.map(k));
+    const main = buildEvidence(targets.length ? targets : problems.slice(0, 6));
+    const others = problems.filter((p) => !targetKeys.has(k(p)));
+    const unstable = (others.length ? buildEvidence(others) : []).filter((e) => e.unstable.length > 0);
+    return {
+      mainText: formatEvidence(main),
+      unstableText: formatEvidence(unstable, { compact: true }),
+      mainCount: main.length,
+      unstableCount: unstable.length,
+      byKey: new Map(main.map((e) => [k(e), e])),
+    };
+  } catch (e) {
+    console.warn("⚠️ 측정 근거 추출 실패 — 근거 없이 진행:", e?.message || e);
+    return { mainText: "", unstableText: "", mainCount: 0, unstableCount: 0, byKey: new Map() };
+  }
+}
+
+const EVIDENCE_RULES = `규칙(반드시 지킬 것):
+1. 원인과 액션은 위 근거에 나온 요소·리소스·수치를 *그대로 인용* 해서 쓴다 (예: 어떤 selector 가 밀리는지, 어떤 이미지가 LCP 요소인지, 어떤 서드파티가 몇 ms 막는지).
+2. 근거에 없는 파일명·용량·라이브러리를 지어내지 말 것. 근거가 없는 URL 은 "리포트 근거 없음 — 원인 확인 필요" 라고 쓴다.
+3. "⚠ 측정마다 갈림" 이 붙은 URL 은 그 사실을 첫 액션에서 먼저 말한다: 무엇이 갈리는지(값 범위), 갈리는 원인(LCP 요소가 바뀜 / 특정 요소가 밀렸다 안 밀렸다 함), 그것을 고정하는 방법.
+4. "이미지 최적화", "스크립트 지연 로드" 같은 일반론만으로 된 액션 금지. 대상(요소/파일/서드파티 이름)이 없는 액션은 쓰지 말 것.`;
+
+function buildPrompt(input, appliedFiltered, appliedEval, evidence) {
   const warn = Math.round((input.thresholds?.warn ?? 0.8) * 100);
   const crit = Math.round((input.thresholds?.crit ?? 0.6) * 100);
 
@@ -119,10 +153,23 @@ ${evalResults.map((r) => `- ${r.summaryLine}`).join("\n")}
 `
     : "";
 
+  const evidenceBlock = evidence && evidence.mainText
+    ? `
+
+[측정 근거 — Lighthouse 리포트에서 코드가 뽑은 *사실*. 같은 URL 을 여러 번 측정한 결과이며 "N/M회" 는 M회 중 N회에서 관찰됐다는 뜻]
+${evidence.mainText}
+${evidence.unstableText ? `
+[그 밖에 측정마다 갈리는 문제 URL — 해당 host 의 "Per-site Diagnosis" 에서 언급할 것]
+${evidence.unstableText}
+` : ""}
+${EVIDENCE_RULES}
+`
+    : "";
+
   return `
 너는 Lighthouse/Core Web Vitals 기반 웹 성능 개선 컨설턴트다.
 아래 JSON 은 여러 사이트의 측정 결과로 mobile/desktop URL 별 점수·metric 과 host 별 집계를 포함한다.
-${targetsBlock}${appliedBlock}${evalBlock}
+${targetsBlock}${appliedBlock}${evalBlock}${evidenceBlock}
 목표:
 - 일반론이 아니라 host/URL 단위로 구체적인 진단을 한다.
 - 각 액션은 어떤 요소/리소스를 어떻게 바꾸면 어떤 metric(LCP/CLS/TBT/INP 등)이 어떻게 개선되는지 명시.
@@ -266,7 +313,18 @@ function extractRespondedKeys(md) {
 }
 
 // 누락 URL 만 다루도록 짧은 retry 프롬프트 — TL;DR/Per-site/Cross-cutting 은 출력하지 않음.
-function buildRetryPrompt(missing) {
+function buildRetryPrompt(missing, evidence) {
+  const k = (t) => `${t.device}|${String(t.url || "").replace(/\/+$/, "").toLowerCase()}`;
+  const ev = evidence ? missing.map((t) => evidence.byKey.get(k(t))).filter(Boolean) : [];
+  const evidenceBlock = ev.length
+    ? `
+[측정 근거 — Lighthouse 리포트에서 코드가 뽑은 *사실*]
+${formatEvidence(ev)}
+
+${EVIDENCE_RULES}
+`
+    : "";
+
   const listed = missing
     .map((t, i) => {
       const perf = typeof t.performance === "number" ? Math.round(t.performance * 100) : "?";
@@ -285,7 +343,7 @@ TL;DR / Per-site Diagnosis / Cross-cutting Recommendations 섹션은 출력하�
 
 대상 URL:
 ${listed}
-
+${evidenceBlock}
 형식 (정확히 지킬 것):
 
 ## Top URL Actions
@@ -407,7 +465,18 @@ async function main() {
     console.log(`ℹ️ ${APPLIED_EVAL_PATH} 없음 — 효과 검증 블록 생략 (evaluate-applied-actions.js 미실행)`);
   }
 
-  const prompt = buildPrompt(slim, appliedFiltered, appliedEval);
+  const evidence = collectEvidence(input);
+  if (evidence.mainCount > 0) {
+    writeText(
+      EVIDENCE_OUT_PATH,
+      `# AI 에 넘긴 측정 근거\n\n${evidence.mainText}${evidence.unstableText ? `\n\n---\n\n## 그 밖에 측정마다 갈리는 문제 URL\n\n${evidence.unstableText}` : ""}\n`
+    );
+    console.log(`ℹ️ 측정 근거: 상세 ${evidence.mainCount}개 URL + 변동 큰 URL ${evidence.unstableCount}개 → ${EVIDENCE_OUT_PATH}`);
+  } else {
+    console.log("ℹ️ 측정 근거 없음 (리포트를 읽지 못함) — 점수/지표만으로 진행");
+  }
+
+  const prompt = buildPrompt(slim, appliedFiltered, appliedEval, evidence);
 
   try {
     let md = await callOpenAI(prompt);
@@ -430,7 +499,7 @@ async function main() {
         missing.forEach((t) => console.warn(`   - [${t.device}] ${t.url}`));
 
         try {
-          const retryPrompt = buildRetryPrompt(missing);
+          const retryPrompt = buildRetryPrompt(missing, evidence);
           const md2 = await callOpenAI(retryPrompt);
           const merged = mergeTopUrlActions(md, md2);
           const responded2 = extractRespondedKeys(merged);
