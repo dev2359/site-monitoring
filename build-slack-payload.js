@@ -91,6 +91,19 @@ function countByStatus(items, warn01, crit01) {
 // Slack mrkdwn 은 <...> 를 링크/멘션 문법으로 읽는다. AI·판정 문장에는 `<img src="...">` 나
 // selector 의 ">" 가 들어가므로, 그대로 보내면 글자가 사라지거나 깨진 링크가 된다.
 // Slack 규칙대로 &, <, > 세 글자만 바꾼다 (코드가 만드는 <url|text> 링크에는 쓰지 않는다).
+// 긴 항목을 두 줄로 나눈다. Slack 은 한 줄이 길면 창 폭에 맞춰 아무 데서나 꺾어서 읽기 어렵다.
+//   판정:  "🔎 *제목* — 설명"   → 제목 줄 / 설명 줄
+//   액션:  "대상 → 할 일"        → 대상 줄 / "→ 할 일" 줄
+// 들여쓰기는 전각 공백 — Slack 이 줄 머리의 일반 공백을 지우는 경우가 있다.
+function breakLine(text, indent = "\u3000\u3000") {
+  const s = String(text);
+  let i = s.indexOf(" — ");
+  if (i > 0) return `${s.slice(0, i)}\n${indent}${s.slice(i + 3).split(" · ").join(`\n${indent}`)}`; // 설명의 사실 하나당 한 줄
+  i = s.indexOf(" → ");
+  if (i > 0) return `${s.slice(0, i)}\n${indent}→ ${s.slice(i + 3)}`;
+  return s;
+}
+
 function slackEscape(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
@@ -118,7 +131,7 @@ function parseAiMarkdown(md) {
       const t = lines[i].trim();
       if (/^##\s+/.test(t)) break;
       const bullet = t.match(/^[-*•]\s+(.+)$/);
-      if (bullet) tldr.push(slackEscape(bullet[1].trim()));
+      if (bullet) tldr.push(slackEscape(bullet[1].trim()).replace(/\*\*(.+?)\*\*/g, "*$1*").replace(/\*\*/g, ""));
       if (tldr.length >= 3) break;
     }
   }
@@ -173,7 +186,7 @@ function parseAiMarkdown(md) {
 
       if (inActions) {
         const bullet = raw.match(/^\s*[-*•]\s+(.+)$/);
-        if (bullet) current.actions.push(slackEscape(bullet[1].trim().replace(/\*\*/g, "")));
+        if (bullet) current.actions.push(slackEscape(bullet[1].trim()).replace(/\*\*(.+?)\*\*/g, "*$1*").replace(/\*\*/g, ""));
       }
     }
     pushCurrent();
@@ -398,7 +411,7 @@ function main() {
 
   const aiTldrBlock =
     ai.tldr.length > 0
-      ? `*🧠 AI TL;DR*\n${ai.tldr.map((l) => `• ${l.replace(/^[-•]\s*/, "")}`).join("\n")}`
+      ? `*🧠 AI TL;DR*\n${ai.tldr.map((l) => `• ${breakLine(l.replace(/^[-•]\s*/, "").replace(/^(.+?\(.+?Perf \d+\)): /, "$1 — "), "\u3000")}`).join("\n")}`
       : ai.rawSnippet
       ? `*AI Note*\n\`\`\`\n${ai.rawSnippet}\n\`\`\``
       : null;
@@ -504,7 +517,7 @@ function main() {
       if (u._matched && Array.isArray(u.actions) && u.actions.length > 0) {
         const acts = u.actions
           .slice(0, ACTIONS_PER_URL)
-          .map((a) => `   • ${a}`)
+          .map((a) => `   • ${breakLine(a, "\u3000\u3000")}`)
           .join("\n");
         blockText = `${head}\n${acts}`;
       } else {

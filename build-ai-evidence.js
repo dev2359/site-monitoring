@@ -52,8 +52,8 @@ function srcHostOf(snippet) {
 }
 
 const CAUSE_KO = {
-  "Media element lacking an explicit size": "크기 미지정 이미지/미디어",
-  "Web font loaded": "웹폰트 로드",
+  "Media element lacking an explicit size": "크기 미지정",
+  "Web font loaded": "웹폰트",
   "Injected iframe": "나중에 삽입된 iframe",
 };
 
@@ -67,16 +67,29 @@ function shortElement(snippet) {
   return t ? `<${t[1]}${t[2] ? `.${t[2].trim().split(/\s+/).slice(0, 2).join(".")}` : ""}>` : clip(s, 50);
 }
 
-// selector 의 끝 두 마디만.
+// selector 의 마지막 마디만 (이름 없는 "div.xans-element-" 로 끝나면 그 앞 마디까지).
 function shortSelector(sel) {
-  return String(sel || "").replace(/^…/, "").split(" > ").slice(-2).join(" > ");
+  const parts = String(sel || "").replace(/^…/, "").split(" > ");
+  const last = parts[parts.length - 1] || "";
+  return /xans-element-$|^div$|^span$|^td$|^tr\b/.test(last) && parts.length > 1 ? parts.slice(-2).join(" > ") : last;
+}
+
+const PHASE_SHORT = { TTFB: "서버 응답", "Load Delay": "요청 지연", "Load Time": "다운로드", "Render Delay": "렌더 지연" };
+const TP_SHORT = { "Google Tag Manager": "GTM", "Google Analytics": "GA", "Google/Doubleclick Ads": "Google Ads" };
+
+// 긴 파일명(해시)은 앞뒤만 남긴다: 9403ae8dc9d914ff88adf938b89580b1.jpg → 9403ae8d…580b1.jpg
+function shortName(name) {
+  const s = String(name || "");
+  if (s.length <= 30 || /[\s()<]/.test(s)) return s;
+  const ext = (s.match(/\.[a-z0-9]{2,5}$/i) || [""])[0];
+  return `${s.slice(0, 8)}…${s.slice(-(5 + ext.length))}`;
 }
 
 const PHASE_KO = {
   TTFB: "서버 응답",
-  "Load Delay": "요청이 늦게 시작됨 (스크립트가 나중에 넣거나 lazy 로딩)",
+  "Load Delay": "이미지 요청이 늦게 시작됨",
   "Load Time": "다운로드가 오래 걸림",
-  "Render Delay": "받은 뒤 화면에 그려지기까지 대기 (스크립트·폰트·CSS)",
+  "Render Delay": "받고도 화면에 그려지기까지 대기 (스크립트·폰트·CSS)",
 };
 
 function readJsonSafe(p) {
@@ -283,12 +296,15 @@ function summarizeUrl({ device, url, runs }) {
   const isExternal = (h) => !!h && !!pageHost && h !== pageHost && !h.endsWith(`.${baseHost}`) && h !== baseHost;
   const elName = (le) => (isExternal(le.srcHost) ? `외부 이미지(${le.srcHost})` : le.name || shortElement(le.element));
 
+  // 판정은 "**제목** — 설명" 형태로 쓴다. Slack 에서는 build-slack-payload.js 가 " — " 에서
+  // 줄을 바꿔 제목 줄과 설명 줄로 보여준다 (한 줄로 이으면 150자를 넘어 읽기 어려웠다. 2026-12-10).
   if (lcpElements.length > 1) {
     const slow = lcpElements.slice().sort((x, y) => y.lcpMs - x.lcpMs)[0];
     const fast = lcpElements.slice().sort((x, y) => x.lcpMs - y.lcpMs)[0];
     if (slow.lcpMs >= fast.lcpMs * 1.5 && slow.lcpMs - fast.lcpMs >= 1500) {
+      const nm = (le) => (isExternal(le.srcHost) ? `팝업/외부 이미지(${le.srcHost})` : shortName(elName(le)));
       verdicts.push(
-        `LCP 요소가 측정마다 바뀜 — ${slow.count}/${N}회는 ${elName(slow)} 가 잡혀 ${sec(slow.lcpMs)}, ${fast.count}/${N}회는 ${elName(fast)} 가 잡혀 ${sec(fast.lcpMs)}.${isExternal(slow.srcHost) ? " 팝업/위젯이 LCP 를 가로채는 것" : ""}`,
+        `**LCP 요소가 측정마다 바뀜** — ${slow.count}/${N}회 ${nm(slow)} ${sec(slow.lcpMs)}, ${fast.count}/${N}회 ${nm(fast)} ${sec(fast.lcpMs)}${isExternal(slow.srcHost) ? " · 팝업/위젯이 LCP 를 가로채는 것" : ""}`,
         (slow.lcpMs - fast.lcpMs) / 1000
       );
     }
@@ -297,14 +313,14 @@ function summarizeUrl({ device, url, runs }) {
     const ph = Object.entries(le.phases || {}).sort((x, y) => y[1] - x[1])[0];
     const total = Object.values(le.phases || {}).reduce((s, v) => s + v, 0);
     if (ph && total >= 2500 && ph[1] / total >= 0.5) {
-      const notes = [];
+      const notes = [PHASE_KO[ph[0]] || ph[0]];
       if (ph[0] === "Load Delay") {
         if (/^스크립트/.test(le.initiator || "")) notes.push(le.initiator);
         if (le.lazy) notes.push("지연 로딩 대상(lazy/lozad)");
         if (le.hasFetchPriority) notes.push("fetchpriority 는 이미 있음 — 우선순위가 아니라 요청 시작 시점이 문제");
       }
       verdicts.push(
-        `LCP ${sec(total)} 중 ${sec(ph[1])} 가 ${ph[0]} — ${elName(le)}: ${PHASE_KO[ph[0]] || ph[0]}${notes.length ? `. ${notes.join(", ")}` : ""}`,
+        `**LCP ${sec(total)} 중 ${sec(ph[1])}가 ${PHASE_SHORT[ph[0]] || ph[0]}** — ${shortName(elName(le))}: ${notes.join(" · ")}`,
         ph[1] / 1000
       );
     }
@@ -315,17 +331,20 @@ function summarizeUrl({ device, url, runs }) {
     const how = topShift.max - topShift.min >= 0.1
       ? `측정마다 ${topShift.min.toFixed(2)}~${topShift.max.toFixed(2)} 로 다르게 밀림 (CLS 가 갈리는 이유)`
       : topShift.runs < N
-        ? `${topShift.runs}/${N}회에서만 ${topShift.max.toFixed(2)} 밀림 (CLS 가 갈리는 이유)`
+        ? `${topShift.runs}/${N}회만 ${topShift.max.toFixed(2)} 밀림`
         : `매번 ${topShift.max.toFixed(2)} 밀림`;
     const cause = topShift.cause
-      ? `원인(Lighthouse): ${CAUSE_KO[topShift.cause] || topShift.cause}${topShift.causeDetail ? ` ${shortElement(topShift.causeDetail)}` : ""}`
-      : "원인 미특정 — 이 요소 위쪽에 늦게 끼어드는 것을 확인해야 함";
-    verdicts.push(`CLS 주범: ${shortSelector(topShift.selector)} — ${how}. ${cause}`, topShift.max * 20);
+      ? `원인: ${CAUSE_KO[topShift.cause] || topShift.cause}${topShift.causeDetail ? ` ${shortName(shortElement(topShift.causeDetail))}` : ""}`
+      : "원인 미특정(위쪽에 늦게 끼어드는 요소 확인 필요)";
+    verdicts.push(`**CLS 주범 ${shortSelector(topShift.selector)}** — ${how} · ${cause}`, topShift.max * 20);
   }
 
   const tpSum = thirdParty.reduce((s, t) => s + t.blockingMs, 0);
   if (tr && median(tbts) >= 300 && tpSum > 0) {
-    verdicts.push(`TBT ${Math.round(median(tbts))}ms 중 서드파티 약 ${tpSum}ms — ${thirdParty.map((t) => `${t.name} ${t.blockingMs}ms`).join(", ")}`, median(tbts) / 100);
+    verdicts.push(
+      `**TBT ${Math.round(median(tbts))}ms 중 서드파티 ${tpSum}ms** — ${thirdParty.map((t) => `${t.name} ${t.blockingMs}ms`).join(", ")}`,
+      median(tbts) / 100
+    );
   }
 
   return {
