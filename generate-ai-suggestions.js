@@ -90,10 +90,11 @@ function collectEvidence(input) {
       unstableCount: unstable.length,
       byKey: new Map(main.map((e) => [k(e), e])),
       main,
+      all: [...main, ...unstable],
     };
   } catch (e) {
     console.warn("⚠️ 측정 근거 추출 실패 — 근거 없이 진행:", e?.message || e);
-    return { mainText: "", unstableText: "", mainCount: 0, unstableCount: 0, byKey: new Map(), main: [] };
+    return { mainText: "", unstableText: "", mainCount: 0, unstableCount: 0, byKey: new Map(), main: [], all: [] };
   }
 }
 
@@ -480,8 +481,17 @@ function rewriteTldr(md, evidence, input) {
 
 // AI 가 쓴 줄 가운데 프롬프트에 없던 파일명을 인용한 줄을 지운다 ("main.js 등에서…" 같은 것).
 // 파일명만 본다 — 문장의 옳고 그름은 판단하지 않는다. 판정(🔎)을 써넣기 전에 돌린다.
-function dropUngroundedBullets(md, groundText) {
-  const ground = String(groundText).toLowerCase();
+// 대조 범위는 *그 host 의 근거* 다. 전체 프롬프트와 대조하면 다른 사이트의 파일명을 가져다 쓴
+// 줄이 통과한다 (다른 host 의 LCP 요청 스크립트가 마침 main.js 였다).
+function dropUngroundedBullets(md, evidence, fallbackText) {
+  const hostOf = (u) => { try { return new URL(u).host.toLowerCase(); } catch { return ""; } };
+  const byHost = new Map();
+  for (const e of evidence?.all || []) {
+    const h = hostOf(e.url);
+    byHost.set(h, `${byHost.get(h) || ""}\n${formatEvidence([e])}`.toLowerCase());
+  }
+  const globalGround = String(fallbackText).toLowerCase();
+  let ground = globalGround;
   const FILE_RE = /[\w.\-%]+\.(?:js|css|png|jpe?g|webp|gif|svg|woff2?|mp4|php)\b/gi;
   const known = (name) => {
     const n = name.toLowerCase().replace(/^[.\-%]+/, ""); // "...file.jpg" 처럼 줄임표가 붙은 것
@@ -492,6 +502,13 @@ function dropUngroundedBullets(md, groundText) {
   const dropped = [];
   const out = [];
   for (const raw of String(md).split(/\r?\n/)) {
+    const t = raw.trim();
+    if (/^##\s+/.test(t)) ground = globalGround;
+    const h3 = t.match(/^###\s+(?:\[\w+\]\s+)?(\S+)/);
+    if (h3) {
+      const h = /^https?:/i.test(h3[1]) ? hostOf(h3[1]) : h3[1].toLowerCase();
+      ground = byHost.get(h) || globalGround;
+    }
     const isBullet = /^\s*[-*•]\s+/.test(raw);
     const isField = /^\s*[-*•]\s+\*\*/.test(raw); // "- **현황:**" 같은 항목 머리는 건드리지 않는다
     if (isBullet && !isField) {
@@ -625,7 +642,7 @@ async function main() {
     }
 
     // 순서: 근거 없는 파일명을 쓴 AI 줄 제거 → 코드 판정 써넣기 → TL;DR 다시 쓰기.
-    const grounded = dropUngroundedBullets(md, prompt);
+    const grounded = dropUngroundedBullets(md, evidence, prompt);
     md = grounded.md;
     if (grounded.dropped.length) {
       console.warn(`⚠️ 프롬프트에 없는 파일명을 인용한 AI 줄 ${grounded.dropped.length}개 제거:`);
