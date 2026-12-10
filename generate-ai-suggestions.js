@@ -107,7 +107,7 @@ const EVIDENCE_RULES = `규칙(반드시 지킬 것):
 9. LCP 요소 줄에 "fetchpriority 이미 있음" 이라고 돼 있으면 fetchpriority 추가를 제안하지 말 것. "스크립트(…)가 요청" 이라고 돼 있으면 그 이미지를 HTML 에 직접 넣거나 preload 하는 쪽을 제안한다.
 10. "TL;DR" 은 코드가 판정에서 뽑아 다시 쓴다. 형식만 맞춰 3줄을 쓰면 된다.
 11. <img src="..."> 같은 HTML 태그를 쓰지 말 것. 요소는 파일명이나 selector 로 가리킨다.
-12. "Top URL Actions" 의 액션은 Slack 에 그대로 실리고, " → " 에서 줄이 바뀐다. URL 마다 *2~3개*, 반드시 "대상 → 할 일" 형태로 " → " 를 한 번만 쓴다. 파일은 대표 1~2개만 들고, "(LCP 개선)" 같은 꼬리말은 붙이지 않는다.
+12. "Top URL Actions" 의 액션은 Slack 에 그대로 실리고, " → " 에서 줄이 바뀐다. URL 마다 *2~3개*, "대상 → 할 일" 형태로 쓴다 (예: "thumb_71.jpg → HTML 에 직접 넣고 preload"). 파일은 대표 1~2개만 든다. "→ LCP 개선", "(CLS 감소)" 같은 기대 효과 꼬리말은 붙이지 않는다 — 어떤 지표인지는 판정이 이미 말한다.
 8. 액션 줄에 "액션 1:" 같은 번호 머리말을 쓰지 말 것. "Per-site Diagnosis" 에서 같은 host 를 (Desktop)/(Mobile) 로 나눠 두 번 쓰지 말 것 — host 하나에 블록 하나.
 6. 기대 효과는 어떤 metric 이 줄어드는지 *방향만* 쓴다. "CLS 0.26→0.05", "TBT 736ms→400ms" 처럼 근거에 없는 목표 수치를 만들지 말 것.
 7. 근거의 각 줄은 서로 다른 사실이다. 섞지 말 것: "LCP 요소" 와 "가장 큰 리소스" 는 파일명이 같을 때만 같은 것이다. 밀린 요소의 "원인" 은 그 줄의 요소에만 해당한다. ms 는 시간이고 KB 는 용량이다.`;
@@ -412,6 +412,18 @@ function mergeTopUrlActions(md1, md2) {
   return [...before, "", blocks.join("\n\n"), "", ...after].join("\n");
 }
 
+// AI 액션 끝의 기대 효과 꼬리말을 뗀다: "… 지정 → CLS 감소", "… 적용(LCP 개선)".
+// 어떤 지표 문제인지는 바로 위 판정(🔎)이 이미 말하고 있어, Slack 에서 줄만 늘린다.
+// "대상 → 할 일" 의 "→" 는 건드리지 않는다 — 꼬리가 짧고 지표 이름으로 된 것만 뗀다.
+function stripEffectTail(line) {
+  const METRIC = "(?:LCP|CLS|TBT|INP|FCP|SI|성능|측정|렌더|체감)";
+  const VERB = "(?:개선|감소|단축|안정화?|향상|완화|최소화|절감|줄임|저감)";
+  return line
+    .replace(new RegExp(`\\s*(?:→|->|⇒)\\s*[^→()]{0,28}${VERB}[^→()]{0,12}\\s*$`), (m) => (new RegExp(METRIC).test(m) ? "" : m))
+    .replace(new RegExp(`\\s*\\((?:메트릭:\\s*)?[^()]{0,24}${METRIC}[^()]{0,12}${VERB}[^()]{0,8}\\)\\s*$`), "")
+    .replace(/\s+$/, "");
+}
+
 // 코드가 만든 판정을 "Top URL Actions" 의 각 URL 액션 맨 앞에 써넣는다 (🔎 표시).
 // AI 가 붙인 "액션 1:" 머리말도 여기서 지운다.
 function injectVerdicts(md, evidence) {
@@ -439,7 +451,9 @@ function injectVerdicts(md, evidence) {
       }
     }
     if (inTop && /^\s*[-*•]\s+🔎/.test(raw)) continue; // AI 가 판정을 흉내 내 쓴 줄은 버린다 (판정은 코드만 쓴다)
-    out.push(raw.replace(/^(\s*[-*•]\s+)액션\s*\d+\s*[:.]\s*/, "$1"));
+    let line = raw.replace(/^(\s*[-*•]\s+)액션\s*\d+\s*[:.]\s*/, "$1");
+    if (inTop && /^\s+[-*•]\s+/.test(line)) line = stripEffectTail(line);
+    out.push(line);
   }
   return { md: out.join("\n"), injected };
 }
