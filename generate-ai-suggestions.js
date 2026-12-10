@@ -171,11 +171,33 @@ ${JSON.stringify(input, null, 2)}
 `.trim();
 }
 
+// 제한시간 120초 + 일시 장애 시 1회 재시도.
+// 평소 응답은 13~17초인데 2026-12-09 회차에 60초 안에 응답이 오지 않아 AI 제안이 통째로 빠졌다.
+// 재시도 대상은 타임아웃·네트워크 오류·429·5xx 뿐이다. 4xx(키/요청 오류)는 다시 해도 같으므로 바로 던진다.
+const OPENAI_TIMEOUT_MS = Number(process.env.OPENAI_TIMEOUT_MS || 120_000);
+
+function isTransientOpenAIError(err) {
+  if (err?.name === "AbortError") return true; // 타임아웃
+  if (err?.name === "TypeError") return true; // fetch failed (연결 끊김 등)
+  return /OpenAI API error: (429|5\d\d)\b/.test(String(err?.message || ""));
+}
+
 async function callOpenAI(prompt) {
+  try {
+    return await callOpenAIOnce(prompt);
+  } catch (err) {
+    if (!isTransientOpenAIError(err)) throw err;
+    console.log(`⚠️ OpenAI 일시 오류 → 10초 뒤 1회 재시도: ${err?.name || ""} ${err?.message || err}`);
+    await new Promise((r) => setTimeout(r, 10_000));
+    return await callOpenAIOnce(prompt);
+  }
+}
+
+async function callOpenAIOnce(prompt) {
   if (!OPENAI_API_KEY) throw new Error("Missing OPENAI_API_KEY");
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 60_000);
+  const timeout = setTimeout(() => controller.abort(), OPENAI_TIMEOUT_MS);
 
   try {
     const res = await fetch("https://api.openai.com/v1/responses", {
