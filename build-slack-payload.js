@@ -407,7 +407,9 @@ function main() {
   // Top URL Actions 노출 URL — Slack 표시 한도 6 개 (Mobile 3 + Desktop 3 매칭).
   // 단일 큰 블록은 Slack 의 message-level "자세히 보기" 토글을 유발할 수 있어 URL 1 개당 별도 섹션으로 분할.
   const TOP_URL_LIMIT = 6;
-  const ACTIONS_PER_URL = 3; // 6 개 URL 모두 상세 노출 — 각 URL 당 액션 3 개까지
+  // 6 개 URL 모두 상세 노출. 액션 맨 앞은 코드가 써넣은 판정(🔎, 최대 3줄)이라, 그 뒤 해결
+  // 액션이 최소 2개는 보이도록 5 로 둔다.
+  const ACTIONS_PER_URL = 5;
 
   // ai-input.json 의 slackTargets 를 정답지로 두고 AI 응답을 정합화 (AI hallucination 방어).
   let slackTargets = [];

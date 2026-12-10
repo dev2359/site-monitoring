@@ -51,11 +51,32 @@ function srcHostOf(snippet) {
   return m ? m[1].toLowerCase() : "";
 }
 
+const CAUSE_KO = {
+  "Media element lacking an explicit size": "크기 미지정 이미지/미디어",
+  "Web font loaded": "웹폰트 로드",
+  "Injected iframe": "나중에 삽입된 iframe",
+};
+
+// 요소 snippet → 사람이 알아볼 짧은 이름. src 가 있으면 파일명, 없으면 태그+class.
+function shortElement(snippet) {
+  const s = String(snippet || "");
+  const m = s.match(/(?:\bsrc|data-background-image|data-src|srcset)="([^"\s?]+)/i);
+  if (m) return m[1].replace(/…$/, "").split("/").filter(Boolean).pop().slice(0, 50);
+  if (!s.startsWith("<")) return s.replace(/^…/, "").split("/").pop().slice(0, 60);
+  const t = s.match(/^<(\w+)(?:[^>]*\bclass="([^"]*)")?/);
+  return t ? `<${t[1]}${t[2] ? `.${t[2].trim().split(/\s+/).slice(0, 2).join(".")}` : ""}>` : clip(s, 50);
+}
+
+// selector 의 끝 두 마디만.
+function shortSelector(sel) {
+  return String(sel || "").replace(/^…/, "").split(" > ").slice(-2).join(" > ");
+}
+
 const PHASE_KO = {
   TTFB: "서버 응답",
-  "Load Delay": "이미지 요청이 늦게 시작됨 (스크립트가 나중에 넣거나 lazy 로딩)",
-  "Load Time": "이미지 다운로드",
-  "Render Delay": "다운로드 후 화면에 그려지기까지 (스크립트·폰트·CSS 대기)",
+  "Load Delay": "요청이 늦게 시작됨 (스크립트가 나중에 넣거나 lazy 로딩)",
+  "Load Time": "다운로드가 오래 걸림",
+  "Render Delay": "받은 뒤 화면에 그려지기까지 대기 (스크립트·폰트·CSS)",
 };
 
 function readJsonSafe(p) {
@@ -120,6 +141,7 @@ function extractRun(root) {
     tbt: num(a["total-blocking-time"]?.numericValue),
     lcpElement: lcpNode ? clip(lcpNode.snippet || lcpNode.selector, 130) : "",
     lcpSrcHost: srcHostOf(lcpNode?.snippet),
+    lcpName: lcpNode ? shortElement(lcpNode.snippet || lcpNode.selector) : "",
     lcpPhases: phases,
     shifts,
     thirdParty,
@@ -164,14 +186,14 @@ function summarizeUrl({ device, url, runs }) {
   const lcpMap = new Map();
   for (const r of runs) {
     if (!r.lcpElement) continue;
-    if (!lcpMap.has(r.lcpElement)) lcpMap.set(r.lcpElement, { element: r.lcpElement, count: 0, lcps: [], phases: r.lcpPhases, srcHost: r.lcpSrcHost });
+    if (!lcpMap.has(r.lcpElement)) lcpMap.set(r.lcpElement, { element: r.lcpElement, count: 0, lcps: [], phases: r.lcpPhases, srcHost: r.lcpSrcHost, name: r.lcpName });
     const e = lcpMap.get(r.lcpElement);
     e.count++;
     if (r.lcp != null) e.lcps.push(r.lcp);
   }
   const lcpElements = [...lcpMap.values()]
     .sort((x, y) => y.count - x.count)
-    .map((e) => ({ element: e.element, count: e.count, lcpMs: Math.round(median(e.lcps) ?? 0), phases: e.phases, srcHost: e.srcHost }));
+    .map((e) => ({ element: e.element, count: e.count, lcpMs: Math.round(median(e.lcps) ?? 0), phases: e.phases, srcHost: e.srcHost, name: e.name }));
 
   // 밀린 요소: 같은 selector 끼리 묶어 최대 점수와 등장 횟수.
   const shiftMap = new Map();
@@ -217,23 +239,25 @@ function summarizeUrl({ device, url, runs }) {
   }
   if (lcpElements.length > 1) unstable.push("LCP 요소가 측정마다 다름");
 
-  // ── 판정: 코드가 내리는 결론. AI 는 이 줄을 해석하지 말고 그대로 옮긴다.
-  //    (근거만 주고 판단을 맡겼더니 gpt-4.1-mini 가 가장 중요한 것 — LCP 요소가 팝업으로
-  //    바뀌는 것 — 을 빼먹고, 작은 밀림의 원인을 큰 밀림의 원인으로 썼다. 2026-12-10 preview)
+  // ── 판정: 코드가 내리는 결론. generate-ai-suggestions.js 가 리포트의 URL 별 액션 맨 앞에
+  //    *그대로* 써넣는다 (AI 를 거치지 않는다).
+  //    근거만 주고 판단을 맡겼더니 gpt-4.1-mini 가 핵심(LCP 요소가 팝업으로 바뀜)을 빼먹었고,
+  //    판정을 프롬프트로 넘겨 옮겨 쓰게 했더니 다른 URL 의 판정을 가져다 썼다 (2026-12-10 preview 2회).
   const verdicts = [];
   let pageHost = "";
   try { pageHost = new URL(url).host.toLowerCase(); } catch {}
   const N = runs.length;
   const sec = (ms) => `${(ms / 1000).toFixed(1)}초`;
-  const isExternal = (h) => h && pageHost && h !== pageHost && !h.endsWith(`.${pageHost.replace(/^(www|m)\./, "")}`);
+  const baseHost = pageHost.replace(/^(www|m)\./, "");
+  const isExternal = (h) => !!h && !!pageHost && h !== pageHost && !h.endsWith(`.${baseHost}`) && h !== baseHost;
+  const elName = (le) => (isExternal(le.srcHost) ? `외부 이미지(${le.srcHost})` : le.name || shortElement(le.element));
 
   if (lcpElements.length > 1) {
     const slow = lcpElements.slice().sort((x, y) => y.lcpMs - x.lcpMs)[0];
     const fast = lcpElements.slice().sort((x, y) => x.lcpMs - y.lcpMs)[0];
     if (slow.lcpMs >= fast.lcpMs * 1.5 && slow.lcpMs - fast.lcpMs >= 1500) {
-      const ext = isExternal(slow.srcHost) ? ` 이 요소는 외부 도메인(${slow.srcHost}) 이미지다 — 팝업/위젯이 LCP 를 가로채는 것.` : "";
       verdicts.push(
-        `LCP 요소가 측정마다 바뀐다. ${slow.count}/${N}회는 [${clip(slow.element, 90)}] 가 잡혀 LCP ${sec(slow.lcpMs)}, ${fast.count}/${N}회는 [${clip(fast.element, 90)}] 가 잡혀 LCP ${sec(fast.lcpMs)}.${ext} 느린 쪽 요소가 LCP 로 잡히지 않게 하는 것이 1순위.`
+        `LCP 요소가 측정마다 바뀜 — ${slow.count}/${N}회는 ${elName(slow)} 가 잡혀 ${sec(slow.lcpMs)}, ${fast.count}/${N}회는 ${elName(fast)} 가 잡혀 ${sec(fast.lcpMs)}.${isExternal(slow.srcHost) ? " 팝업/위젯이 LCP 를 가로채는 것" : ""}`
       );
     }
   } else if (lcpElements.length === 1) {
@@ -241,30 +265,26 @@ function summarizeUrl({ device, url, runs }) {
     const ph = Object.entries(le.phases || {}).sort((x, y) => y[1] - x[1])[0];
     const total = Object.values(le.phases || {}).reduce((s, v) => s + v, 0);
     if (ph && total >= 2500 && ph[1] / total >= 0.5) {
-      const ext = isExternal(le.srcHost) ? ` LCP 요소가 외부 도메인(${le.srcHost}) 이미지다.` : "";
-      verdicts.push(`LCP 요소가 그려지기까지 ${sec(total)} 중 ${ph[0]} 가 ${sec(ph[1])} 로 가장 크다 = ${PHASE_KO[ph[0]] || ph[0]}.${ext}`);
+      verdicts.push(`LCP ${sec(total)} 중 ${sec(ph[1])} 가 ${ph[0]} — ${elName(le)}: ${PHASE_KO[ph[0]] || ph[0]}`);
     }
   }
 
   const topShift = shifts[0];
   if (topShift && cr && cr.max >= 0.1) {
-    const varies = topShift.max - topShift.min >= 0.1 || topShift.runs < N;
     const how = topShift.max - topShift.min >= 0.1
-      ? `밀리는 크기가 측정마다 다르다(${topShift.min.toFixed(2)}~${topShift.max.toFixed(2)})`
+      ? `측정마다 ${topShift.min.toFixed(2)}~${topShift.max.toFixed(2)} 로 다르게 밀림 (CLS 가 갈리는 이유)`
       : topShift.runs < N
-        ? `${topShift.runs}/${N}회에서만 밀린다`
-        : `매번 같은 크기(${topShift.max.toFixed(2)})로 밀린다`;
+        ? `${topShift.runs}/${N}회에서만 ${topShift.max.toFixed(2)} 밀림 (CLS 가 갈리는 이유)`
+        : `매번 ${topShift.max.toFixed(2)} 밀림`;
     const cause = topShift.cause
-      ? ` Lighthouse 가 지목한 원인: ${topShift.cause}${topShift.causeDetail ? ` ${topShift.causeDetail}` : ""}.`
-      : " Lighthouse 는 이 밀림의 원인을 특정하지 못했다 — 이 요소 위쪽에 늦게 끼어드는 것을 직접 확인해야 한다.";
-    verdicts.push(
-      `CLS 의 주범은 [${topShift.selector}] — ${how}.${cause}${varies ? " CLS 가 측정마다 갈리는 이유가 이것이다." : ""}`
-    );
+      ? `원인(Lighthouse): ${CAUSE_KO[topShift.cause] || topShift.cause}${topShift.causeDetail ? ` ${shortElement(topShift.causeDetail)}` : ""}`
+      : "원인 미특정 — 이 요소 위쪽에 늦게 끼어드는 것을 확인해야 함";
+    verdicts.push(`CLS 주범: ${shortSelector(topShift.selector)} — ${how}. ${cause}`);
   }
 
   const tpSum = thirdParty.reduce((s, t) => s + t.blockingMs, 0);
   if (tr && median(tbts) >= 300 && tpSum > 0) {
-    verdicts.push(`TBT ${Math.round(median(tbts))}ms 중 서드파티가 약 ${tpSum}ms: ${thirdParty.map((t) => `${t.name} ${t.blockingMs}ms`).join(", ")}.`);
+    verdicts.push(`TBT ${Math.round(median(tbts))}ms 중 서드파티 약 ${tpSum}ms — ${thirdParty.map((t) => `${t.name} ${t.blockingMs}ms`).join(", ")}`);
   }
 
   return {

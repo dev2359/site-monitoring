@@ -405,7 +405,7 @@ jobs:
         run: node generate-ai-suggestions.js
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_MODEL: gpt-4.1-mini
+          OPENAI_MODEL: gpt-4.1
           OPENAI_MAX_OUTPUT_TOKENS: "6000"
 
       - name: Publish AI suggestions to Job Summary
