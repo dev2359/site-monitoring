@@ -137,6 +137,26 @@ jobs:
           path: results/${{ matrix.device }}/*.*
           if-no-files-found: warn
 
+      # 춘천 VM 의 부팅 트리거(lh-dispatch)가 이번 부팅에서 어떻게 판정했는지 남긴다.
+      # VM 은 측정 창에만 켜져서 사람이 접속해 볼 수 없으므로, job 로그로 확인한다.
+      # job 끝에 두는 이유: 첫 domestic job 은 부팅 1분쯤에 시작하고 트리거는 부팅 3분에 돈다.
+      # 읽기 전용이고 실패해도 측정 결과에 영향이 없다.
+      - name: Dispatch trigger diagnostics (chuncheon VM)
+        if: ${{ always() && matrix.scope == 'domestic' }}
+        continue-on-error: true
+        run: |
+          echo "now    : $(date -u '+%F %T UTC') / uptime $(uptime -p)"
+          echo "--- lh-dispatch.service (이번 부팅) ---"
+          systemctl show lh-dispatch.service \
+            -p ActiveState -p Result -p ExecMainStatus \
+            -p ExecMainStartTimestamp -p ExecMainExitTimestamp 2>&1 || true
+          echo "--- lh-* timers ---"
+          systemctl list-timers --all 'lh-*' --no-pager 2>&1 || true
+          echo "--- 판정 로그 (journal 읽기 권한이 없으면 비어 있음) ---"
+          journalctl -t lh-dispatch -b --no-pager 2>&1 | tail -20 || true
+          echo "--- needrestart 제외 설정 ---"
+          cat /etc/needrestart/conf.d/lh-runner.conf 2>&1 | tail -1 || true
+
   summarize_and_notify:
     runs-on: ubuntu-latest
     needs: [lighthouse]
