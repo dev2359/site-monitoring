@@ -28,7 +28,8 @@
 #   sudo -E bash scripts/setup-dispatch.sh
 #
 # 환경변수:
-#   GH_TOKEN   (필수) 위 PAT
+#   GH_TOKEN   (첫 설치에 필수) 위 PAT. 이미 설치된 VM 에서 디스패처만 갱신할 때는 생략 가능 —
+#              /etc/lh-dispatch.env 가 있으면 그 설정(토큰 포함)을 그대로 둔다.
 #   REPO       (기본 dev2359/site-monitoring)
 #   WORKFLOW   (기본 lighthouse.yml)
 #   REF        (기본 main)
@@ -45,11 +46,18 @@ log() { printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
 die() { printf '\n\033[1;31mERROR: %s\033[0m\n' "$*" >&2; exit 1; }
 
 [[ $EUID -eq 0 ]] || die "root 로 실행하세요: sudo -E bash $0"
-[[ -n "${GH_TOKEN:-}" ]] || die "GH_TOKEN 이 필요합니다 (위 주석의 Fine-grained PAT 발급 방법 참고)"
+KEEP_ENV=""
+if [[ -z "${GH_TOKEN:-}" ]]; then
+  [[ -f /etc/lh-dispatch.env ]] || die "GH_TOKEN 이 필요합니다 (위 주석의 Fine-grained PAT 발급 방법 참고)"
+  KEEP_ENV=1
+fi
 command -v jq >/dev/null || die "jq 가 필요합니다 (setup-runner.sh 가 설치함)"
 
 # ── 토큰 선검증 ──────────────────────────────────────────────────────────────
 # 설치를 마친 뒤 다음 회차에 가서야 토큰이 틀린 걸 알게 되면 회차를 날린다. 지금 확인한다.
+if [[ -n "$KEEP_ENV" ]]; then
+  log "GH_TOKEN 없음 — 기존 /etc/lh-dispatch.env 유지, 디스패처·타이머만 갱신"
+else
 log "토큰 검증"
 code=$(curl -s -o /tmp/lh-tok.json -w '%{http_code}' \
   -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
@@ -68,6 +76,14 @@ REF=$REF
 EOF
 chmod 600 /etc/lh-dispatch.env
 chown root:root /etc/lh-dispatch.env
+fi
+
+# ── 판정 로그 파일 ─────────────────────────────────────────────────────
+# journal 은 러너 계정(ghrunner)이 못 읽는다. 워크플로의 진단 단계가 job 로그에 판정을 남길 수
+# 있도록 누구나 읽을 수 있는 파일에도 쓴다. 토큰은 여기에 쓰지 않는다.
+touch /var/log/lh-dispatch.log
+chown root:root /var/log/lh-dispatch.log
+chmod 644 /var/log/lh-dispatch.log
 
 # ── 디스패처 ─────────────────────────────────────────────────────────────────
 log "디스패처 설치 → /usr/local/bin/lh-dispatch.sh"
@@ -77,7 +93,16 @@ set -uo pipefail
 # shellcheck disable=SC1091
 . /etc/lh-dispatch.env
 
-note() { logger -t lh-dispatch "$*" 2>/dev/null || true; }
+LOGFILE=/var/log/lh-dispatch.log
+note() {
+  logger -t lh-dispatch "$*" 2>/dev/null || true
+  printf '%s %s\n' "$(date -u +%FT%TZ)" "$*" >> "$LOGFILE" 2>/dev/null || true
+}
+# 파일이 끝없이 자라지 않게 최근 200줄만 남긴다.
+if [ -f "$LOGFILE" ] && [ "$(wc -l < "$LOGFILE")" -gt 200 ]; then
+  tail -n 200 "$LOGFILE" > "$LOGFILE.tmp" 2>/dev/null && cat "$LOGFILE.tmp" > "$LOGFILE"; rm -f "$LOGFILE.tmp"
+fi
+note "시작: 부팅 후 $(( $(cut -d. -f1 /proc/uptime) / 60 ))분"
 API="https://api.github.com/repos/$REPO/actions/workflows/$WORKFLOW"
 H_AUTH="Authorization: Bearer $GH_TOKEN"
 H_ACC="Accept: application/vnd.github+json"
@@ -114,6 +139,11 @@ else
 fi
 
 # ── 디스패치 ──
+# DRY_RUN=1 이면 가드 판정만 로그에 남기고 실제 호출은 하지 않는다 (설치 확인용).
+if [ "${DRY_RUN:-}" = "1" ]; then
+  note "dry-run: 가드 통과 — 실제였다면 디스패치함"
+  exit 0
+fi
 CODE=$(curl -s --max-time 30 -o /tmp/lh-dispatch.out -w '%{http_code}' -X POST \
   -H "$H_AUTH" -H "$H_ACC" "$API/dispatches" \
   -d "{\"ref\":\"$REF\"}")
@@ -177,8 +207,9 @@ $(printf '\033[1;32m✔ 완료\033[0m')
 
 확인 명령
   systemctl list-timers 'lh-*'
-  journalctl -t lh-dispatch -n 20      # 트리거 판정 로그
+  tail -20 /var/log/lh-dispatch.log    # 트리거 판정 로그 (journalctl -t lh-dispatch 에도 남음)
   sudo /usr/local/bin/lh-dispatch.sh   # 1회 수동 실행 (가드에 걸리면 건너뜀)
+  sudo DRY_RUN=1 /usr/local/bin/lh-dispatch.sh   # 판정만 로그에 남김 (호출 안 함)
 
 다음 단계
   이 트리거가 한 회차 정상 동작한 뒤에 lighthouse.yml 의 schedule(cron) 블록을 제거하세요.

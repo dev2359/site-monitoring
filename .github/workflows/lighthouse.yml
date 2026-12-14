@@ -152,8 +152,8 @@ jobs:
             -p ExecMainStartTimestamp -p ExecMainExitTimestamp 2>&1 || true
           echo "--- lh-* timers ---"
           systemctl list-timers --all 'lh-*' --no-pager 2>&1 || true
-          echo "--- 판정 로그 (journal 읽기 권한이 없으면 비어 있음) ---"
-          journalctl -t lh-dispatch -b --no-pager 2>&1 | tail -20 || true
+          echo "--- 판정 로그 (/var/log/lh-dispatch.log, UTC) ---"
+          tail -n 20 /var/log/lh-dispatch.log 2>&1 || true
           echo "--- needrestart 제외 설정 ---"
           cat /etc/needrestart/conf.d/lh-runner.conf 2>&1 | tail -1 || true
 
