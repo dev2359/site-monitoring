@@ -334,7 +334,7 @@ function summarizeUrl({ device, url, runs }) {
         ? `${topShift.runs}/${N}회만 ${topShift.max.toFixed(2)} 밀림`
         : `매번 ${topShift.max.toFixed(2)} 밀림`;
     const cause = topShift.cause
-      ? `원인: ${CAUSE_KO[topShift.cause] || topShift.cause}${topShift.causeDetail ? ` ${shortName(shortElement(topShift.causeDetail))}` : ""}`
+      ? `원인: ${CAUSE_KO[topShift.cause] || topShift.cause}${topShift.causeDetail ? ` ${shortName(shortElement(topShift.causeDetail))}` : (CAUSE_KO[topShift.cause] === "크기 미지정" ? " 이미지/미디어 (어느 것인지는 Lighthouse 가 특정 안 함)" : "")}`
       : "원인 미특정(위쪽에 늦게 끼어드는 요소 확인 필요)";
     verdicts.push(`**CLS 주범 ${shortSelector(topShift.selector)}** — ${how} · ${cause}`, topShift.max * 20);
   }

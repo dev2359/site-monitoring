@@ -512,6 +512,9 @@ function dropUngroundedBullets(md, evidence, fallbackText) {
   const known = (name) => {
     const n = name.toLowerCase().replace(/^[.\-%]+/, ""); // "...file.jpg" 처럼 줄임표가 붙은 것
     if (!n || ground.includes(n)) return true;
+    // AI 가 줄임표를 "..." 로 쓴 줄인 이름(305d5152...595be.jpg): 앞뒤 조각이 모두 근거에 있으면 인정
+    const parts = n.split(/\.{2,}|…/).filter((p) => p.length >= 3);
+    if (parts.length >= 2 && parts.every((p) => ground.includes(p))) return true;
     const stem = n.replace(/\.[a-z0-9]+$/, "");
     return stem.length >= 12 && ground.includes(stem.slice(0, 16)); // Lighthouse 가 자른 이름
   };
