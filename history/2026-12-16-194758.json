@@ -1,0 +1,2287 @@
+{
+  "generatedAt": "2026-12-16T19:47:58.867Z",
+  "thresholds": {
+    "warn": 0.8,
+    "crit": 0.6
+  },
+  "environment": {
+    "desktop": {
+      "domestic": {
+        "benchmarkIndex": 3024.52734375,
+        "benchmarkIndexMin": 2706,
+        "benchmarkIndexMax": 3171.5,
+        "chrome": [
+          "152.0.0.0"
+        ],
+        "lighthouse": [
+          "12.6.1"
+        ],
+        "sampleCount": 130
+      },
+      "global": {
+        "benchmarkIndex": 2798.2063492063494,
+        "benchmarkIndexMin": 2475,
+        "benchmarkIndexMax": 3313.5,
+        "chrome": [
+          "158.0.0.0"
+        ],
+        "lighthouse": [
+          "12.6.1"
+        ],
+        "sampleCount": 65
+      }
+    },
+    "mobile": {
+      "domestic": {
+        "benchmarkIndex": 3020.94921875,
+        "benchmarkIndexMin": 2881,
+        "benchmarkIndexMax": 3137,
+        "chrome": [
+          "152.0.0.0"
+        ],
+        "lighthouse": [
+          "12.6.1"
+        ],
+        "sampleCount": 130
+      },
+      "global": {
+        "benchmarkIndex": 4287.066176470588,
+        "benchmarkIndexMin": 3543.5,
+        "benchmarkIndexMax": 4552,
+        "chrome": [
+          "158.0.0.0"
+        ],
+        "lighthouse": [
+          "12.6.1"
+        ],
+        "sampleCount": 70
+      }
+    }
+  },
+  "overall": {
+    "status": "CRIT",
+    "worst": {
+      "device": "desktop",
+      "url": "https://lactomedi.com/",
+      "performance": 0.42
+    },
+    "totalReports": 395,
+    "validReports": 79,
+    "invalidReports": 0
+  },
+  "problems": [
+    {
+      "device": "desktop",
+      "url": "https://lactomedi.com/",
+      "performance": 0.42,
+      "accessibility": 0.94,
+      "bestPractices": 0.7399999999999999,
+      "seo": 1,
+      "metrics": {
+        "lcp": 3075.6568889872233,
+        "cls": 0.29258337671662543,
+        "tbt": 373.99999999999847,
+        "si": 6415.697053627293
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://celladix.co.kr/product/detail.html?product_no=10",
+      "performance": 0.4366666666666667,
+      "accessibility": 0.71,
+      "bestPractices": 0.6999999999999998,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 9479.323999999999,
+        "cls": 0.25199244043649566,
+        "tbt": 105.66666666666697,
+        "si": 5552.457463511516
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://curicell.kr/product/detail.html?product_no=129",
+      "performance": 0.44,
+      "accessibility": 0.71,
+      "bestPractices": 0.6999999999999998,
+      "seo": 0.85,
+      "metrics": {
+        "lcp": 4522.3461333333335,
+        "cls": 0.3832588977361738,
+        "tbt": 231.33333333333363,
+        "si": 4675.2453126654
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://bifigen.com/product/detail.html?product_no=12",
+      "performance": 0.4766666666666666,
+      "accessibility": 0.77,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 4414.603166666667,
+        "cls": 0.3298943929683282,
+        "tbt": 133.66666666666666,
+        "si": 5211.808886949187
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://curicell.kr/product/detail.html?product_no=129",
+      "performance": 0.48333333333333334,
+      "accessibility": 0.67,
+      "bestPractices": 0.75,
+      "seo": 0.85,
+      "metrics": {
+        "lcp": 8970.478166666668,
+        "cls": 0.2542584582626738,
+        "tbt": 204.16666666666728,
+        "si": 7999.46747728784
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://celladix.co.kr/product/detail.html?product_no=169",
+      "performance": 0.48666666666666664,
+      "accessibility": 0.71,
+      "bestPractices": 0.6999999999999998,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 8499.565833333334,
+        "cls": 0.18060816183878692,
+        "tbt": 135.1666666666664,
+        "si": 4747.776583007774
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://housweet.kr/product/detail.html?product_no=71",
+      "performance": 0.5066666666666667,
+      "accessibility": 0.7399999999999999,
+      "bestPractices": 0.75,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 7080.137500000001,
+        "cls": 0.2595511896773433,
+        "tbt": 72.16666666666606,
+        "si": 8201.393317718444
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://celladix.us/",
+      "performance": 0.51,
+      "accessibility": 0.94,
+      "bestPractices": 0.75,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 10012.976102681476,
+        "cls": 0.1539693130985723,
+        "tbt": 2,
+        "si": 15620.86108643791
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://lactomedi.com/products/intimate-care-gel-for-women",
+      "performance": 0.51,
+      "accessibility": 0.9700000000000001,
+      "bestPractices": 0.75,
+      "seo": 1,
+      "metrics": {
+        "lcp": 6688.09378173828,
+        "cls": 0.22494613290026208,
+        "tbt": 69.33333333333303,
+        "si": 13052.542103630016
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://celladix.co.kr/product/detail.html?product_no=169",
+      "performance": 0.5133333333333333,
+      "accessibility": 0.7399999999999999,
+      "bestPractices": 0.68,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 16182.971649073283,
+        "cls": 0.19553789458535076,
+        "tbt": 124.33333333333333,
+        "si": 9830.194127365452
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://housweet.co.kr/product/detail.html?product_no=74",
+      "performance": 0.5133333333333333,
+      "accessibility": 0.7399999999999999,
+      "bestPractices": 0.75,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 5995.761666666665,
+        "cls": 0.2585155097687982,
+        "tbt": 84.16666666666727,
+        "si": 8461.68932099144
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://themedion.com/product/detail.html?product_no=46",
+      "performance": 0.5166666666666667,
+      "accessibility": 0.7200000000000001,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 8370.906750000002,
+        "cls": 0.22878099487959758,
+        "tbt": 137.66666666666666,
+        "si": 3015.7248652299063
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://celladix.co.kr/product/detail.html?product_no=10",
+      "performance": 0.5266666666666667,
+      "accessibility": 0.7399999999999999,
+      "bestPractices": 0.68,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 20070.735099110923,
+        "cls": 0.17077321175753127,
+        "tbt": 85.33333333333333,
+        "si": 11074.380975937946
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://bifigen.com/product/detail.html?product_no=12",
+      "performance": 0.5366666666666666,
+      "accessibility": 0.75,
+      "bestPractices": 0.75,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 7358.788583333334,
+        "cls": 0.2129447347331841,
+        "tbt": 174.33333333333334,
+        "si": 7188.706996791213
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://celladix.jp/",
+      "performance": 0.5366666666666667,
+      "accessibility": 0.7799999999999999,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.85,
+      "metrics": {
+        "lcp": 6024.002290913898,
+        "cls": 0,
+        "tbt": 239.83333333333317,
+        "si": 3341.757575882679
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://celladix.us/products/131-pore-clearing-serum",
+      "performance": 0.5366666666666667,
+      "accessibility": 0.93,
+      "bestPractices": 0.75,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 9824.690482645667,
+        "cls": 0.15602599162365902,
+        "tbt": 16.5,
+        "si": 7628.202798000059
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://cleanery.co.kr/product/detail.html?product_no=15",
+      "performance": 0.54,
+      "accessibility": 0.68,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 8427.018999999998,
+        "cls": 0.03246609221937396,
+        "tbt": 205.33333333333454,
+        "si": 4535.535234670699
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://celladix.jp/products/sebum-rebalancing-rx-131-ampoule",
+      "performance": 0.5466666666666667,
+      "accessibility": 0.89,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.77,
+      "metrics": {
+        "lcp": 6912.959333333333,
+        "cls": 0.01040312586396656,
+        "tbt": 209.66666666666728,
+        "si": 3898.2258797849045
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://themedion.com/product/detail.html?product_no=99",
+      "performance": 0.5499999999999999,
+      "accessibility": 0.79,
+      "bestPractices": 0.71,
+      "seo": 0.66,
+      "metrics": {
+        "lcp": 17910.81007,
+        "cls": 0.19117400217278382,
+        "tbt": 144.16666666666666,
+        "si": 7078.998131073655
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://themedion.com/product/detail.html?product_no=99",
+      "performance": 0.55,
+      "accessibility": 0.7200000000000001,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.58,
+      "metrics": {
+        "lcp": 7197.162833333333,
+        "cls": 0.15622953453796942,
+        "tbt": 172.66666666666666,
+        "si": 3416.812321678253
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://hedn.kr/product/detail.html?product_no=64",
+      "performance": 0.5533333333333332,
+      "accessibility": 0.75,
+      "bestPractices": 0.75,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 6494.944,
+        "cls": 0.18252404134119363,
+        "tbt": 126.83333333333333,
+        "si": 8612.770967257004
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://celladix.us/collections/best-sellers",
+      "performance": 0.5566666666666668,
+      "accessibility": 0.96,
+      "bestPractices": 0.75,
+      "seo": 0.85,
+      "metrics": {
+        "lcp": 9494.97200349935,
+        "cls": 0.1540492370281613,
+        "tbt": 6,
+        "si": 6418.754930682816
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://themedion.com/product/detail.html?product_no=12",
+      "performance": 0.56,
+      "accessibility": 0.7200000000000001,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 7962.747333333334,
+        "cls": 0.17369186873597817,
+        "tbt": 148.16666666666666,
+        "si": 3023.1111023915887
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://pronutrition.co.kr/product/detail.html?product_no=86",
+      "performance": 0.56,
+      "accessibility": 0.75,
+      "bestPractices": 0.79,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 6219.180666666667,
+        "cls": 0.18678251396464782,
+        "tbt": 92.16666666666667,
+        "si": 6950.923535905756
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://wellit.co.kr/",
+      "performance": 0.56,
+      "accessibility": 0.75,
+      "bestPractices": 0.79,
+      "seo": 1,
+      "metrics": {
+        "lcp": 5772.212333333334,
+        "cls": 0.3035878682368058,
+        "tbt": 81.33333333333333,
+        "si": 6215.020629702223
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://lactomedi.sg/products/intimate-care-gel-for-women",
+      "performance": 0.5633333333333334,
+      "accessibility": 0.83,
+      "bestPractices": 0.75,
+      "seo": 0.85,
+      "metrics": {
+        "lcp": 12387.201973926183,
+        "cls": 0.007947972344666227,
+        "tbt": 19.833333333333332,
+        "si": 11364.127386170847
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://themedion.com/product/detail.html?product_no=12",
+      "performance": 0.5666666666666665,
+      "accessibility": 0.7200000000000001,
+      "bestPractices": 0.71,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 17888.648036666666,
+        "cls": 0.16615531684773943,
+        "tbt": 145.83333333333334,
+        "si": 6195.6664784112045
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://celladix.co.kr/",
+      "performance": 0.5766666666666667,
+      "accessibility": 0.81,
+      "bestPractices": 0.7399999999999999,
+      "seo": 1,
+      "metrics": {
+        "lcp": 10725.727666666668,
+        "cls": 0.00030765291428309466,
+        "tbt": 95.33333333333333,
+        "si": 3689.206976740217
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://hedn.kr/product/detail.html?product_no=64",
+      "performance": 0.5766666666666667,
+      "accessibility": 0.77,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 9714.041249999997,
+        "cls": 0.0522113315802056,
+        "tbt": 126.5,
+        "si": 4770.776620255322
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://lactomedi.sg/products/intimate-care-gel-for-women",
+      "performance": 0.5766666666666667,
+      "accessibility": 0.86,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.85,
+      "metrics": {
+        "lcp": 9227.669063913165,
+        "cls": 0.0020554110676180358,
+        "tbt": 79.33333333333303,
+        "si": 4680.794741686406
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://lactomedi.jp/",
+      "performance": 0.5766666666666667,
+      "accessibility": 0.8000000000000002,
+      "bestPractices": 0.75,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 8790.314634154256,
+        "cls": 0.0001511818968749406,
+        "tbt": 3.1666666666666665,
+        "si": 9325.592196046588
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://bifigen.com/product/detail.html?product_no=68",
+      "performance": 0.58,
+      "accessibility": 0.75,
+      "bestPractices": 0.75,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 7370.8997500000005,
+        "cls": 0.1451389117986456,
+        "tbt": 161.16666666666728,
+        "si": 8198.08678082763
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://themedion.com/product/detail.html?product_no=46",
+      "performance": 0.5800000000000001,
+      "accessibility": 0.7466666666666667,
+      "bestPractices": 0.71,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 18595.83132166666,
+        "cls": 0.14959794981809696,
+        "tbt": 134.69495166666397,
+        "si": 6304.496973600122
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://wellit.co.kr/product/detail.html?product_no=202",
+      "performance": 0.5866666666666666,
+      "accessibility": 0.7600000000000001,
+      "bestPractices": 0.7799999999999999,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 3140.122500000001,
+        "cls": 0.14732741253537066,
+        "tbt": 212.66666666666723,
+        "si": 4400.547778960023
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://lactomedi.sg/",
+      "performance": 0.59,
+      "accessibility": 0.8000000000000002,
+      "bestPractices": 0.75,
+      "seo": 0.85,
+      "metrics": {
+        "lcp": 8704.63890287862,
+        "cls": 0.007947972344666227,
+        "tbt": 47.333333333333336,
+        "si": 8920.108334264733
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://celladix.jp/products/sebum-rebalancing-rx-131-ampoule",
+      "performance": 0.5966666666666667,
+      "accessibility": 0.89,
+      "bestPractices": 0.75,
+      "seo": 0.77,
+      "metrics": {
+        "lcp": 13881.922616954753,
+        "cls": 0.0006365909720506428,
+        "tbt": 26.666666666666668,
+        "si": 8169.142156794587
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://m.cleanery.co.kr/product/detail.html?product_no=15",
+      "performance": 0.5966666666666667,
+      "accessibility": 0.64,
+      "bestPractices": 0.75,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 18241.890166666668,
+        "cls": 0.022899539917492124,
+        "tbt": 166.8333333333303,
+        "si": 8635.175893395184
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://hedn.kr/",
+      "performance": 0.6,
+      "accessibility": 0.85,
+      "bestPractices": 0.7799999999999999,
+      "seo": 1,
+      "metrics": {
+        "lcp": 8404.047666666667,
+        "cls": 0.0004316510552044227,
+        "tbt": 132.33333333333363,
+        "si": 9815.336313485299
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://bifigen.com/product/detail.html?product_no=68",
+      "performance": 0.6033333333333334,
+      "accessibility": 0.77,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 4134.575115488688,
+        "cls": 0.08640553328704288,
+        "tbt": 152.4999999999997,
+        "si": 5008.957077626003
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://lactomedi.jp/products/%E3%83%91%E3%83%92%E3%83%A5%E3%83%BC%E3%83%A0%E3%83%9F%E3%82%B9%E3%83%88",
+      "performance": 0.6033333333333334,
+      "accessibility": 0.81,
+      "bestPractices": 0.71,
+      "seo": 0.85,
+      "metrics": {
+        "lcp": 14403.305346059164,
+        "cls": 0,
+        "tbt": 14,
+        "si": 6751.698799465216
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://celladix.sg/",
+      "performance": 0.6066666666666666,
+      "accessibility": 0.9,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.85,
+      "metrics": {
+        "lcp": 6078.706791489601,
+        "cls": 0.0002171985815602837,
+        "tbt": 189.66666666666652,
+        "si": 5797.873931436369
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://celladix.us/",
+      "performance": 0.6066666666666666,
+      "accessibility": 0.94,
+      "bestPractices": 0.74,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 5482.240369211832,
+        "cls": 0.05466838577047636,
+        "tbt": 113.49999999999939,
+        "si": 7224.207459659792
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://celladix.co.kr/",
+      "performance": 0.61,
+      "accessibility": 0.7799999999999999,
+      "bestPractices": 0.75,
+      "seo": 1,
+      "metrics": {
+        "lcp": 22605.085303304037,
+        "cls": 0,
+        "tbt": 102.66666666666667,
+        "si": 7901.069035373216
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://celladix.jp/",
+      "performance": 0.6166666666666667,
+      "accessibility": 0.7799999999999999,
+      "seo": 0.85,
+      "metrics": {
+        "lcp": 9866.940278314209,
+        "cls": 0,
+        "tbt": 74,
+        "si": 5589.494452846396
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://bifigen.com/",
+      "performance": 0.6233333333333334,
+      "accessibility": 0.82,
+      "bestPractices": 0.7399999999999999,
+      "seo": 1,
+      "metrics": {
+        "lcp": 8187.844333333333,
+        "cls": 0.0029957783248716215,
+        "tbt": 113.16666666666667,
+        "si": 4793.834826201699
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://curicell.kr/product/detail.html?product_no=33",
+      "performance": 0.6233333333333334,
+      "accessibility": 0.71,
+      "bestPractices": 0.6999999999999998,
+      "seo": 0.54,
+      "metrics": {
+        "lcp": 5579.636966666668,
+        "cls": 0.016812385643321673,
+        "tbt": 164.66666666666666,
+        "si": 4094.067285445641
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://lactomedi.jp/",
+      "performance": 0.6266666666666666,
+      "accessibility": 0.8000000000000002,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 3631.989103006998,
+        "cls": 0.00005372199405297525,
+        "tbt": 96.83333333333333,
+        "si": 4947.713375243085
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://curicell.kr/product/detail.html?product_no=33",
+      "performance": 0.6266666666666666,
+      "accessibility": 0.67,
+      "bestPractices": 0.75,
+      "seo": 0.54,
+      "metrics": {
+        "lcp": 11642.811500000002,
+        "cls": 0.010537810160460149,
+        "tbt": 159.66666666666666,
+        "si": 7628.090785867968
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://wellit.co.kr/product/detail.html?product_no=202",
+      "performance": 0.6266666666666666,
+      "accessibility": 0.75,
+      "bestPractices": 0.79,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 6791.926166666667,
+        "cls": 0.07131413957217107,
+        "tbt": 192.66666666666606,
+        "si": 8017.0335532690615
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://pronutrition.co.kr/",
+      "performance": 0.63,
+      "accessibility": 0.7799999999999999,
+      "bestPractices": 0.75,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 9158.771166666667,
+        "cls": 0.01255369357051709,
+        "tbt": 91.00000000000061,
+        "si": 7020.489592982961
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://bifigen.com/",
+      "performance": 0.6333333333333333,
+      "accessibility": 0.81,
+      "bestPractices": 0.71,
+      "seo": 1,
+      "metrics": {
+        "lcp": 11694.224565012615,
+        "cls": 0.03494591942332457,
+        "tbt": 78.83333333333333,
+        "si": 8511.12312001772
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://celladix.us/collections/best-sellers",
+      "performance": 0.6366666666666667,
+      "accessibility": 0.9700000000000001,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.85,
+      "metrics": {
+        "lcp": 4198.646028157554,
+        "cls": 0.05246178550618405,
+        "tbt": 142.83333333333334,
+        "si": 3648.3702616965893
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://lactomedi.sg/",
+      "performance": 0.6433333333333334,
+      "accessibility": 0.83,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.85,
+      "metrics": {
+        "lcp": 3039.219645479939,
+        "cls": 0.0020554110676180358,
+        "tbt": 130.99999999999997,
+        "si": 4381.9804458185035
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://curicell.kr/",
+      "performance": 0.6433333333333334,
+      "accessibility": 0.81,
+      "bestPractices": 0.79,
+      "seo": 1,
+      "metrics": {
+        "lcp": 9437.574186666665,
+        "cls": 0,
+        "tbt": 84.16666666666652,
+        "si": 7825.8614640019705
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://lactomedi.com/",
+      "performance": 0.6466666666666666,
+      "accessibility": 0.94,
+      "bestPractices": 0.71,
+      "seo": 1,
+      "metrics": {
+        "lcp": 5997.272307037353,
+        "cls": 0.0756453003541544,
+        "tbt": 84.33333333333333,
+        "si": 10373.94413308252
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://celladix.us/products/131-pore-clearing-serum",
+      "performance": 0.65,
+      "accessibility": 0.93,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 4100.064424092609,
+        "cls": 0.05677709819455301,
+        "tbt": 119.1666666666659,
+        "si": 4100.391514131873
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://wellit.co.kr/product/detail.html?product_no=14",
+      "performance": 0.65,
+      "accessibility": 0.75,
+      "bestPractices": 0.79,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 7164.5349166666665,
+        "cls": 0.023291353281442672,
+        "tbt": 197.83333333333334,
+        "si": 7561.701061511431
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://pronutrition.co.kr/product/detail.html?product_no=38",
+      "performance": 0.6633333333333332,
+      "accessibility": 0.71,
+      "bestPractices": 0.75,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 4306.1021666666675,
+        "cls": 0.15047882887561512,
+        "tbt": 132.5,
+        "si": 6621.779275116788
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://wellit.co.kr/product/detail.html?product_no=14",
+      "performance": 0.6633333333333334,
+      "accessibility": 0.75,
+      "bestPractices": 0.7799999999999999,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 3370.199666666666,
+        "cls": 0.04731405680929259,
+        "tbt": 183.50000000000077,
+        "si": 4142.684322843295
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://m.cleanery.co.kr/",
+      "performance": 0.6699999999999999,
+      "accessibility": 0.7200000000000001,
+      "bestPractices": 0.75,
+      "seo": 1,
+      "metrics": {
+        "lcp": 5107.979166666665,
+        "cls": 0.0002671180142205052,
+        "tbt": 93,
+        "si": 6763.371827457177
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://celladix.sg/",
+      "performance": 0.67,
+      "accessibility": 0.9,
+      "bestPractices": 0.75,
+      "seo": 0.85,
+      "metrics": {
+        "lcp": 10742.433957865394,
+        "cls": 0.0008373587313160773,
+        "tbt": 66,
+        "si": 7426.372027702746
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://housweet.co.kr/",
+      "performance": 0.67,
+      "accessibility": 0.88,
+      "bestPractices": 0.79,
+      "seo": 1,
+      "metrics": {
+        "lcp": 8766.134583333333,
+        "cls": 0,
+        "tbt": 50.666666666666664,
+        "si": 5149.806564667007
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://curicell.kr/",
+      "performance": 0.6766666666666667,
+      "accessibility": 0.82,
+      "bestPractices": 0.7799999999999999,
+      "seo": 1,
+      "metrics": {
+        "lcp": 4226.724855400029,
+        "cls": 0.0005513112536620943,
+        "tbt": 97.99999999999984,
+        "si": 5443.304181698763
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://lactomedi.com/collections/best-sellers",
+      "performance": 0.6833333333333332,
+      "accessibility": 0.9700000000000001,
+      "bestPractices": 0.6999999999999998,
+      "seo": 1,
+      "metrics": {
+        "lcp": 1777.4611911265056,
+        "cls": 0.17347135234873054,
+        "tbt": 200.00000000000045,
+        "si": 5204.251546567326
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://lactomedi.com/collections/best-sellers",
+      "performance": 0.6833333333333332,
+      "accessibility": 0.9700000000000001,
+      "bestPractices": 0.68,
+      "seo": 1,
+      "metrics": {
+        "lcp": 5629.855936208089,
+        "cls": 0.004062030796184342,
+        "tbt": 87.5,
+        "si": 10603.49074262494
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://cleanery.co.kr/",
+      "performance": 0.6866666666666665,
+      "accessibility": 0.7600000000000001,
+      "bestPractices": 0.7399999999999999,
+      "seo": 1,
+      "metrics": {
+        "lcp": 2675.6506666666664,
+        "cls": 0.0002323745785434953,
+        "tbt": 148.16666666666666,
+        "si": 3256.5649664791413
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://themedion.com/",
+      "performance": 0.6866666666666666,
+      "accessibility": 0.7766666666666667,
+      "bestPractices": 0.71,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 11973.242499999998,
+        "cls": 0.03510488527561756,
+        "tbt": 69.83333333333333,
+        "si": 4608.07370554964
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://pronutrition.co.kr/product/detail.html?product_no=86",
+      "performance": 0.6966666666666667,
+      "accessibility": 0.77,
+      "bestPractices": 0.7799999999999999,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 2623.1789166666676,
+        "cls": 0.117063526351235,
+        "tbt": 102.33333333333333,
+        "si": 3440.7921472273865
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://themedion.com/",
+      "performance": 0.6966666666666667,
+      "accessibility": 0.7399999999999999,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 4888.105666666667,
+        "cls": 0.05245100957130189,
+        "tbt": 96,
+        "si": 2279.2664861921935
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://hedn.kr/",
+      "performance": 0.7000000000000001,
+      "accessibility": 0.84,
+      "bestPractices": 0.75,
+      "seo": 1,
+      "metrics": {
+        "lcp": 4800.406949172974,
+        "cls": 0.013849687857977128,
+        "tbt": 89.83333333333394,
+        "si": 11260.171866008575
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://housweet.co.kr/",
+      "performance": 0.71,
+      "accessibility": 0.89,
+      "bestPractices": 0.7799999999999999,
+      "seo": 1,
+      "metrics": {
+        "lcp": 2838.9628333333335,
+        "cls": 0.14703194838281378,
+        "tbt": 53.5,
+        "si": 2700.0919086275985
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://housweet.kr/product/detail.html?product_no=71",
+      "performance": 0.71,
+      "accessibility": 0.8000000000000002,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 3158.8345000000004,
+        "cls": 0.0368271165545419,
+        "tbt": 78.5000000000003,
+        "si": 5724.896684264478
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://lactomedi.com/products/intimate-care-gel-for-women",
+      "performance": 0.7133333333333333,
+      "accessibility": 0.9700000000000001,
+      "bestPractices": 0.7399999999999999,
+      "seo": 1,
+      "metrics": {
+        "lcp": 2194.6204199117024,
+        "cls": 0.05835603050275132,
+        "tbt": 193.11566666666548,
+        "si": 6898.782806696756
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://housweet.co.kr/product/detail.html?product_no=74",
+      "performance": 0.7266666666666666,
+      "accessibility": 0.79,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 2847.547499999999,
+        "cls": 0.03680955970945952,
+        "tbt": 92.66666666666697,
+        "si": 6159.5268428710615
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://celladix.sg/products/https-celladix-sg-products-celladix-131-pore-clearing-serum",
+      "performance": 0.7366666666666667,
+      "accessibility": 0.87,
+      "bestPractices": 0.79,
+      "seo": 0.85,
+      "metrics": {
+        "lcp": 9398.781383107504,
+        "cls": 0,
+        "tbt": 14,
+        "si": 3196.700802156145
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://wellit.co.kr/",
+      "performance": 0.7566666666666667,
+      "accessibility": 0.8000000000000002,
+      "bestPractices": 0.7399999999999999,
+      "seo": 1,
+      "metrics": {
+        "lcp": 2697.139833333333,
+        "cls": 0.03544894897161725,
+        "tbt": 134.0000000000003,
+        "si": 3197.507567853954
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://pronutrition.co.kr/",
+      "performance": 0.7600000000000001,
+      "accessibility": 0.79,
+      "bestPractices": 0.7799999999999999,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 2755.08475,
+        "cls": 0.030866003642749135,
+        "tbt": 103.16666666666697,
+        "si": 2438.15133263518
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://pronutrition.co.kr/product/detail.html?product_no=38",
+      "performance": 0.7600000000000001,
+      "accessibility": 0.7600000000000001,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 1727.4708333333328,
+        "cls": 0.11359832432519952,
+        "tbt": 123.0000000000003,
+        "si": 4021.467766819916
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://celladix.sg/products/https-celladix-sg-products-celladix-131-pore-clearing-serum",
+      "performance": 0.7799999999999999,
+      "accessibility": 0.88,
+      "bestPractices": 0.7799999999999999,
+      "seo": 0.85,
+      "metrics": {
+        "lcp": 4429.981436605632,
+        "cls": 0.0030457284159232166,
+        "tbt": 71.66666666666667,
+        "si": 907.9257914355944
+      }
+    }
+  ],
+  "items": [
+    {
+      "device": "desktop",
+      "url": "https://bifigen.com/",
+      "performance": 0.6233333333333334,
+      "accessibility": 0.82,
+      "bestPractices": 0.7399999999999999,
+      "seo": 1,
+      "metrics": {
+        "lcp": 8187.844333333333,
+        "cls": 0.0029957783248716215,
+        "tbt": 113.16666666666667,
+        "si": 4793.834826201699
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://bifigen.com/product/detail.html?product_no=12",
+      "performance": 0.4766666666666666,
+      "accessibility": 0.77,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 4414.603166666667,
+        "cls": 0.3298943929683282,
+        "tbt": 133.66666666666666,
+        "si": 5211.808886949187
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://bifigen.com/product/detail.html?product_no=68",
+      "performance": 0.6033333333333334,
+      "accessibility": 0.77,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 4134.575115488688,
+        "cls": 0.08640553328704288,
+        "tbt": 152.4999999999997,
+        "si": 5008.957077626003
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://celladix.co.kr/",
+      "performance": 0.5766666666666667,
+      "accessibility": 0.81,
+      "bestPractices": 0.7399999999999999,
+      "seo": 1,
+      "metrics": {
+        "lcp": 10725.727666666668,
+        "cls": 0.00030765291428309466,
+        "tbt": 95.33333333333333,
+        "si": 3689.206976740217
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://celladix.co.kr/product/detail.html?product_no=10",
+      "performance": 0.4366666666666667,
+      "accessibility": 0.71,
+      "bestPractices": 0.6999999999999998,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 9479.323999999999,
+        "cls": 0.25199244043649566,
+        "tbt": 105.66666666666697,
+        "si": 5552.457463511516
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://celladix.co.kr/product/detail.html?product_no=169",
+      "performance": 0.48666666666666664,
+      "accessibility": 0.71,
+      "bestPractices": 0.6999999999999998,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 8499.565833333334,
+        "cls": 0.18060816183878692,
+        "tbt": 135.1666666666664,
+        "si": 4747.776583007774
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://celladix.jp/",
+      "performance": 0.5366666666666667,
+      "accessibility": 0.7799999999999999,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.85,
+      "metrics": {
+        "lcp": 6024.002290913898,
+        "cls": 0,
+        "tbt": 239.83333333333317,
+        "si": 3341.757575882679
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://celladix.jp/products/sebum-rebalancing-rx-131-ampoule",
+      "performance": 0.5466666666666667,
+      "accessibility": 0.89,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.77,
+      "metrics": {
+        "lcp": 6912.959333333333,
+        "cls": 0.01040312586396656,
+        "tbt": 209.66666666666728,
+        "si": 3898.2258797849045
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://celladix.sg/",
+      "performance": 0.6066666666666666,
+      "accessibility": 0.9,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.85,
+      "metrics": {
+        "lcp": 6078.706791489601,
+        "cls": 0.0002171985815602837,
+        "tbt": 189.66666666666652,
+        "si": 5797.873931436369
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://celladix.sg/products/https-celladix-sg-products-celladix-131-pore-clearing-serum",
+      "performance": 0.7799999999999999,
+      "accessibility": 0.88,
+      "bestPractices": 0.7799999999999999,
+      "seo": 0.85,
+      "metrics": {
+        "lcp": 4429.981436605632,
+        "cls": 0.0030457284159232166,
+        "tbt": 71.66666666666667,
+        "si": 907.9257914355944
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://celladix.us/",
+      "performance": 0.6066666666666666,
+      "accessibility": 0.94,
+      "bestPractices": 0.74,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 5482.240369211832,
+        "cls": 0.05466838577047636,
+        "tbt": 113.49999999999939,
+        "si": 7224.207459659792
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://celladix.us/collections/best-sellers",
+      "performance": 0.6366666666666667,
+      "accessibility": 0.9700000000000001,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.85,
+      "metrics": {
+        "lcp": 4198.646028157554,
+        "cls": 0.05246178550618405,
+        "tbt": 142.83333333333334,
+        "si": 3648.3702616965893
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://celladix.us/products/131-pore-clearing-serum",
+      "performance": 0.65,
+      "accessibility": 0.93,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 4100.064424092609,
+        "cls": 0.05677709819455301,
+        "tbt": 119.1666666666659,
+        "si": 4100.391514131873
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://cleanery.co.kr/",
+      "performance": 0.6866666666666665,
+      "accessibility": 0.7600000000000001,
+      "bestPractices": 0.7399999999999999,
+      "seo": 1,
+      "metrics": {
+        "lcp": 2675.6506666666664,
+        "cls": 0.0002323745785434953,
+        "tbt": 148.16666666666666,
+        "si": 3256.5649664791413
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://cleanery.co.kr/product/detail.html?product_no=15",
+      "performance": 0.54,
+      "accessibility": 0.68,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 8427.018999999998,
+        "cls": 0.03246609221937396,
+        "tbt": 205.33333333333454,
+        "si": 4535.535234670699
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://curicell.kr/",
+      "performance": 0.6766666666666667,
+      "accessibility": 0.82,
+      "bestPractices": 0.7799999999999999,
+      "seo": 1,
+      "metrics": {
+        "lcp": 4226.724855400029,
+        "cls": 0.0005513112536620943,
+        "tbt": 97.99999999999984,
+        "si": 5443.304181698763
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://curicell.kr/product/detail.html?product_no=129",
+      "performance": 0.44,
+      "accessibility": 0.71,
+      "bestPractices": 0.6999999999999998,
+      "seo": 0.85,
+      "metrics": {
+        "lcp": 4522.3461333333335,
+        "cls": 0.3832588977361738,
+        "tbt": 231.33333333333363,
+        "si": 4675.2453126654
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://curicell.kr/product/detail.html?product_no=33",
+      "performance": 0.6233333333333334,
+      "accessibility": 0.71,
+      "bestPractices": 0.6999999999999998,
+      "seo": 0.54,
+      "metrics": {
+        "lcp": 5579.636966666668,
+        "cls": 0.016812385643321673,
+        "tbt": 164.66666666666666,
+        "si": 4094.067285445641
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://hedn.kr/",
+      "performance": 0.6,
+      "accessibility": 0.85,
+      "bestPractices": 0.7799999999999999,
+      "seo": 1,
+      "metrics": {
+        "lcp": 8404.047666666667,
+        "cls": 0.0004316510552044227,
+        "tbt": 132.33333333333363,
+        "si": 9815.336313485299
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://hedn.kr/product/detail.html?product_no=64",
+      "performance": 0.5766666666666667,
+      "accessibility": 0.77,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 9714.041249999997,
+        "cls": 0.0522113315802056,
+        "tbt": 126.5,
+        "si": 4770.776620255322
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://housweet.co.kr/",
+      "performance": 0.71,
+      "accessibility": 0.89,
+      "bestPractices": 0.7799999999999999,
+      "seo": 1,
+      "metrics": {
+        "lcp": 2838.9628333333335,
+        "cls": 0.14703194838281378,
+        "tbt": 53.5,
+        "si": 2700.0919086275985
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://housweet.co.kr/product/detail.html?product_no=74",
+      "performance": 0.7266666666666666,
+      "accessibility": 0.79,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 2847.547499999999,
+        "cls": 0.03680955970945952,
+        "tbt": 92.66666666666697,
+        "si": 6159.5268428710615
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://housweet.kr/product/detail.html?product_no=71",
+      "performance": 0.71,
+      "accessibility": 0.8000000000000002,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 3158.8345000000004,
+        "cls": 0.0368271165545419,
+        "tbt": 78.5000000000003,
+        "si": 5724.896684264478
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://lactomedi.com/",
+      "performance": 0.42,
+      "accessibility": 0.94,
+      "bestPractices": 0.7399999999999999,
+      "seo": 1,
+      "metrics": {
+        "lcp": 3075.6568889872233,
+        "cls": 0.29258337671662543,
+        "tbt": 373.99999999999847,
+        "si": 6415.697053627293
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://lactomedi.com/collections/best-sellers",
+      "performance": 0.6833333333333332,
+      "accessibility": 0.9700000000000001,
+      "bestPractices": 0.6999999999999998,
+      "seo": 1,
+      "metrics": {
+        "lcp": 1777.4611911265056,
+        "cls": 0.17347135234873054,
+        "tbt": 200.00000000000045,
+        "si": 5204.251546567326
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://lactomedi.com/products/intimate-care-gel-for-women",
+      "performance": 0.7133333333333333,
+      "accessibility": 0.9700000000000001,
+      "bestPractices": 0.7399999999999999,
+      "seo": 1,
+      "metrics": {
+        "lcp": 2194.6204199117024,
+        "cls": 0.05835603050275132,
+        "tbt": 193.11566666666548,
+        "si": 6898.782806696756
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://lactomedi.jp/",
+      "performance": 0.6266666666666666,
+      "accessibility": 0.8000000000000002,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 3631.989103006998,
+        "cls": 0.00005372199405297525,
+        "tbt": 96.83333333333333,
+        "si": 4947.713375243085
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://lactomedi.sg/",
+      "performance": 0.6433333333333334,
+      "accessibility": 0.83,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.85,
+      "metrics": {
+        "lcp": 3039.219645479939,
+        "cls": 0.0020554110676180358,
+        "tbt": 130.99999999999997,
+        "si": 4381.9804458185035
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://lactomedi.sg/products/intimate-care-gel-for-women",
+      "performance": 0.5766666666666667,
+      "accessibility": 0.86,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.85,
+      "metrics": {
+        "lcp": 9227.669063913165,
+        "cls": 0.0020554110676180358,
+        "tbt": 79.33333333333303,
+        "si": 4680.794741686406
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://pronutrition.co.kr/",
+      "performance": 0.7600000000000001,
+      "accessibility": 0.79,
+      "bestPractices": 0.7799999999999999,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 2755.08475,
+        "cls": 0.030866003642749135,
+        "tbt": 103.16666666666697,
+        "si": 2438.15133263518
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://pronutrition.co.kr/product/detail.html?product_no=38",
+      "performance": 0.7600000000000001,
+      "accessibility": 0.7600000000000001,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 1727.4708333333328,
+        "cls": 0.11359832432519952,
+        "tbt": 123.0000000000003,
+        "si": 4021.467766819916
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://pronutrition.co.kr/product/detail.html?product_no=86",
+      "performance": 0.6966666666666667,
+      "accessibility": 0.77,
+      "bestPractices": 0.7799999999999999,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 2623.1789166666676,
+        "cls": 0.117063526351235,
+        "tbt": 102.33333333333333,
+        "si": 3440.7921472273865
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://themedion.com/",
+      "performance": 0.6966666666666667,
+      "accessibility": 0.7399999999999999,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 4888.105666666667,
+        "cls": 0.05245100957130189,
+        "tbt": 96,
+        "si": 2279.2664861921935
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://themedion.com/product/detail.html?product_no=12",
+      "performance": 0.56,
+      "accessibility": 0.7200000000000001,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 7962.747333333334,
+        "cls": 0.17369186873597817,
+        "tbt": 148.16666666666666,
+        "si": 3023.1111023915887
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://themedion.com/product/detail.html?product_no=46",
+      "performance": 0.5166666666666667,
+      "accessibility": 0.7200000000000001,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 8370.906750000002,
+        "cls": 0.22878099487959758,
+        "tbt": 137.66666666666666,
+        "si": 3015.7248652299063
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://themedion.com/product/detail.html?product_no=99",
+      "performance": 0.55,
+      "accessibility": 0.7200000000000001,
+      "bestPractices": 0.7399999999999999,
+      "seo": 0.58,
+      "metrics": {
+        "lcp": 7197.162833333333,
+        "cls": 0.15622953453796942,
+        "tbt": 172.66666666666666,
+        "si": 3416.812321678253
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://wellit.co.kr/",
+      "performance": 0.7566666666666667,
+      "accessibility": 0.8000000000000002,
+      "bestPractices": 0.7399999999999999,
+      "seo": 1,
+      "metrics": {
+        "lcp": 2697.139833333333,
+        "cls": 0.03544894897161725,
+        "tbt": 134.0000000000003,
+        "si": 3197.507567853954
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://wellit.co.kr/product/detail.html?product_no=14",
+      "performance": 0.6633333333333334,
+      "accessibility": 0.75,
+      "bestPractices": 0.7799999999999999,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 3370.199666666666,
+        "cls": 0.04731405680929259,
+        "tbt": 183.50000000000077,
+        "si": 4142.684322843295
+      }
+    },
+    {
+      "device": "desktop",
+      "url": "https://wellit.co.kr/product/detail.html?product_no=202",
+      "performance": 0.5866666666666666,
+      "accessibility": 0.7600000000000001,
+      "bestPractices": 0.7799999999999999,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 3140.122500000001,
+        "cls": 0.14732741253537066,
+        "tbt": 212.66666666666723,
+        "si": 4400.547778960023
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://bifigen.com/",
+      "performance": 0.6333333333333333,
+      "accessibility": 0.81,
+      "bestPractices": 0.71,
+      "seo": 1,
+      "metrics": {
+        "lcp": 11694.224565012615,
+        "cls": 0.03494591942332457,
+        "tbt": 78.83333333333333,
+        "si": 8511.12312001772
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://bifigen.com/product/detail.html?product_no=12",
+      "performance": 0.5366666666666666,
+      "accessibility": 0.75,
+      "bestPractices": 0.75,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 7358.788583333334,
+        "cls": 0.2129447347331841,
+        "tbt": 174.33333333333334,
+        "si": 7188.706996791213
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://bifigen.com/product/detail.html?product_no=68",
+      "performance": 0.58,
+      "accessibility": 0.75,
+      "bestPractices": 0.75,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 7370.8997500000005,
+        "cls": 0.1451389117986456,
+        "tbt": 161.16666666666728,
+        "si": 8198.08678082763
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://celladix.co.kr/",
+      "performance": 0.61,
+      "accessibility": 0.7799999999999999,
+      "bestPractices": 0.75,
+      "seo": 1,
+      "metrics": {
+        "lcp": 22605.085303304037,
+        "cls": 0,
+        "tbt": 102.66666666666667,
+        "si": 7901.069035373216
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://celladix.co.kr/product/detail.html?product_no=10",
+      "performance": 0.5266666666666667,
+      "accessibility": 0.7399999999999999,
+      "bestPractices": 0.68,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 20070.735099110923,
+        "cls": 0.17077321175753127,
+        "tbt": 85.33333333333333,
+        "si": 11074.380975937946
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://celladix.co.kr/product/detail.html?product_no=169",
+      "performance": 0.5133333333333333,
+      "accessibility": 0.7399999999999999,
+      "bestPractices": 0.68,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 16182.971649073283,
+        "cls": 0.19553789458535076,
+        "tbt": 124.33333333333333,
+        "si": 9830.194127365452
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://celladix.jp/",
+      "performance": 0.6166666666666667,
+      "accessibility": 0.7799999999999999,
+      "seo": 0.85,
+      "metrics": {
+        "lcp": 9866.940278314209,
+        "cls": 0,
+        "tbt": 74,
+        "si": 5589.494452846396
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://celladix.jp/products/sebum-rebalancing-rx-131-ampoule",
+      "performance": 0.5966666666666667,
+      "accessibility": 0.89,
+      "bestPractices": 0.75,
+      "seo": 0.77,
+      "metrics": {
+        "lcp": 13881.922616954753,
+        "cls": 0.0006365909720506428,
+        "tbt": 26.666666666666668,
+        "si": 8169.142156794587
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://celladix.sg/",
+      "performance": 0.67,
+      "accessibility": 0.9,
+      "bestPractices": 0.75,
+      "seo": 0.85,
+      "metrics": {
+        "lcp": 10742.433957865394,
+        "cls": 0.0008373587313160773,
+        "tbt": 66,
+        "si": 7426.372027702746
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://celladix.sg/products/https-celladix-sg-products-celladix-131-pore-clearing-serum",
+      "performance": 0.7366666666666667,
+      "accessibility": 0.87,
+      "bestPractices": 0.79,
+      "seo": 0.85,
+      "metrics": {
+        "lcp": 9398.781383107504,
+        "cls": 0,
+        "tbt": 14,
+        "si": 3196.700802156145
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://celladix.us/",
+      "performance": 0.51,
+      "accessibility": 0.94,
+      "bestPractices": 0.75,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 10012.976102681476,
+        "cls": 0.1539693130985723,
+        "tbt": 2,
+        "si": 15620.86108643791
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://celladix.us/collections/best-sellers",
+      "performance": 0.5566666666666668,
+      "accessibility": 0.96,
+      "bestPractices": 0.75,
+      "seo": 0.85,
+      "metrics": {
+        "lcp": 9494.97200349935,
+        "cls": 0.1540492370281613,
+        "tbt": 6,
+        "si": 6418.754930682816
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://celladix.us/products/131-pore-clearing-serum",
+      "performance": 0.5366666666666667,
+      "accessibility": 0.93,
+      "bestPractices": 0.75,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 9824.690482645667,
+        "cls": 0.15602599162365902,
+        "tbt": 16.5,
+        "si": 7628.202798000059
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://curicell.kr/",
+      "performance": 0.6433333333333334,
+      "accessibility": 0.81,
+      "bestPractices": 0.79,
+      "seo": 1,
+      "metrics": {
+        "lcp": 9437.574186666665,
+        "cls": 0,
+        "tbt": 84.16666666666652,
+        "si": 7825.8614640019705
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://curicell.kr/product/detail.html?product_no=129",
+      "performance": 0.48333333333333334,
+      "accessibility": 0.67,
+      "bestPractices": 0.75,
+      "seo": 0.85,
+      "metrics": {
+        "lcp": 8970.478166666668,
+        "cls": 0.2542584582626738,
+        "tbt": 204.16666666666728,
+        "si": 7999.46747728784
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://curicell.kr/product/detail.html?product_no=33",
+      "performance": 0.6266666666666666,
+      "accessibility": 0.67,
+      "bestPractices": 0.75,
+      "seo": 0.54,
+      "metrics": {
+        "lcp": 11642.811500000002,
+        "cls": 0.010537810160460149,
+        "tbt": 159.66666666666666,
+        "si": 7628.090785867968
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://hedn.kr/",
+      "performance": 0.7000000000000001,
+      "accessibility": 0.84,
+      "bestPractices": 0.75,
+      "seo": 1,
+      "metrics": {
+        "lcp": 4800.406949172974,
+        "cls": 0.013849687857977128,
+        "tbt": 89.83333333333394,
+        "si": 11260.171866008575
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://hedn.kr/product/detail.html?product_no=64",
+      "performance": 0.5533333333333332,
+      "accessibility": 0.75,
+      "bestPractices": 0.75,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 6494.944,
+        "cls": 0.18252404134119363,
+        "tbt": 126.83333333333333,
+        "si": 8612.770967257004
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://housweet.co.kr/",
+      "performance": 0.67,
+      "accessibility": 0.88,
+      "bestPractices": 0.79,
+      "seo": 1,
+      "metrics": {
+        "lcp": 8766.134583333333,
+        "cls": 0,
+        "tbt": 50.666666666666664,
+        "si": 5149.806564667007
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://housweet.co.kr/product/detail.html?product_no=74",
+      "performance": 0.5133333333333333,
+      "accessibility": 0.7399999999999999,
+      "bestPractices": 0.75,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 5995.761666666665,
+        "cls": 0.2585155097687982,
+        "tbt": 84.16666666666727,
+        "si": 8461.68932099144
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://housweet.kr/product/detail.html?product_no=71",
+      "performance": 0.5066666666666667,
+      "accessibility": 0.7399999999999999,
+      "bestPractices": 0.75,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 7080.137500000001,
+        "cls": 0.2595511896773433,
+        "tbt": 72.16666666666606,
+        "si": 8201.393317718444
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://lactomedi.com/",
+      "performance": 0.6466666666666666,
+      "accessibility": 0.94,
+      "bestPractices": 0.71,
+      "seo": 1,
+      "metrics": {
+        "lcp": 5997.272307037353,
+        "cls": 0.0756453003541544,
+        "tbt": 84.33333333333333,
+        "si": 10373.94413308252
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://lactomedi.com/collections/best-sellers",
+      "performance": 0.6833333333333332,
+      "accessibility": 0.9700000000000001,
+      "bestPractices": 0.68,
+      "seo": 1,
+      "metrics": {
+        "lcp": 5629.855936208089,
+        "cls": 0.004062030796184342,
+        "tbt": 87.5,
+        "si": 10603.49074262494
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://lactomedi.com/products/intimate-care-gel-for-women",
+      "performance": 0.51,
+      "accessibility": 0.9700000000000001,
+      "bestPractices": 0.75,
+      "seo": 1,
+      "metrics": {
+        "lcp": 6688.09378173828,
+        "cls": 0.22494613290026208,
+        "tbt": 69.33333333333303,
+        "si": 13052.542103630016
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://lactomedi.jp/",
+      "performance": 0.5766666666666667,
+      "accessibility": 0.8000000000000002,
+      "bestPractices": 0.75,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 8790.314634154256,
+        "cls": 0.0001511818968749406,
+        "tbt": 3.1666666666666665,
+        "si": 9325.592196046588
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://lactomedi.jp/products/%E3%83%91%E3%83%92%E3%83%A5%E3%83%BC%E3%83%A0%E3%83%9F%E3%82%B9%E3%83%88",
+      "performance": 0.6033333333333334,
+      "accessibility": 0.81,
+      "bestPractices": 0.71,
+      "seo": 0.85,
+      "metrics": {
+        "lcp": 14403.305346059164,
+        "cls": 0,
+        "tbt": 14,
+        "si": 6751.698799465216
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://lactomedi.sg/",
+      "performance": 0.59,
+      "accessibility": 0.8000000000000002,
+      "bestPractices": 0.75,
+      "seo": 0.85,
+      "metrics": {
+        "lcp": 8704.63890287862,
+        "cls": 0.007947972344666227,
+        "tbt": 47.333333333333336,
+        "si": 8920.108334264733
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://lactomedi.sg/products/intimate-care-gel-for-women",
+      "performance": 0.5633333333333334,
+      "accessibility": 0.83,
+      "bestPractices": 0.75,
+      "seo": 0.85,
+      "metrics": {
+        "lcp": 12387.201973926183,
+        "cls": 0.007947972344666227,
+        "tbt": 19.833333333333332,
+        "si": 11364.127386170847
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://m.cleanery.co.kr/",
+      "performance": 0.6699999999999999,
+      "accessibility": 0.7200000000000001,
+      "bestPractices": 0.75,
+      "seo": 1,
+      "metrics": {
+        "lcp": 5107.979166666665,
+        "cls": 0.0002671180142205052,
+        "tbt": 93,
+        "si": 6763.371827457177
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://m.cleanery.co.kr/product/detail.html?product_no=15",
+      "performance": 0.5966666666666667,
+      "accessibility": 0.64,
+      "bestPractices": 0.75,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 18241.890166666668,
+        "cls": 0.022899539917492124,
+        "tbt": 166.8333333333303,
+        "si": 8635.175893395184
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://pronutrition.co.kr/",
+      "performance": 0.63,
+      "accessibility": 0.7799999999999999,
+      "bestPractices": 0.75,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 9158.771166666667,
+        "cls": 0.01255369357051709,
+        "tbt": 91.00000000000061,
+        "si": 7020.489592982961
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://pronutrition.co.kr/product/detail.html?product_no=38",
+      "performance": 0.6633333333333332,
+      "accessibility": 0.71,
+      "bestPractices": 0.75,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 4306.1021666666675,
+        "cls": 0.15047882887561512,
+        "tbt": 132.5,
+        "si": 6621.779275116788
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://pronutrition.co.kr/product/detail.html?product_no=86",
+      "performance": 0.56,
+      "accessibility": 0.75,
+      "bestPractices": 0.79,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 6219.180666666667,
+        "cls": 0.18678251396464782,
+        "tbt": 92.16666666666667,
+        "si": 6950.923535905756
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://themedion.com/",
+      "performance": 0.6866666666666666,
+      "accessibility": 0.7766666666666667,
+      "bestPractices": 0.71,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 11973.242499999998,
+        "cls": 0.03510488527561756,
+        "tbt": 69.83333333333333,
+        "si": 4608.07370554964
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://themedion.com/product/detail.html?product_no=12",
+      "performance": 0.5666666666666665,
+      "accessibility": 0.7200000000000001,
+      "bestPractices": 0.71,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 17888.648036666666,
+        "cls": 0.16615531684773943,
+        "tbt": 145.83333333333334,
+        "si": 6195.6664784112045
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://themedion.com/product/detail.html?product_no=46",
+      "performance": 0.5800000000000001,
+      "accessibility": 0.7466666666666667,
+      "bestPractices": 0.71,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 18595.83132166666,
+        "cls": 0.14959794981809696,
+        "tbt": 134.69495166666397,
+        "si": 6304.496973600122
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://themedion.com/product/detail.html?product_no=99",
+      "performance": 0.5499999999999999,
+      "accessibility": 0.79,
+      "bestPractices": 0.71,
+      "seo": 0.66,
+      "metrics": {
+        "lcp": 17910.81007,
+        "cls": 0.19117400217278382,
+        "tbt": 144.16666666666666,
+        "si": 7078.998131073655
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://wellit.co.kr/",
+      "performance": 0.56,
+      "accessibility": 0.75,
+      "bestPractices": 0.79,
+      "seo": 1,
+      "metrics": {
+        "lcp": 5772.212333333334,
+        "cls": 0.3035878682368058,
+        "tbt": 81.33333333333333,
+        "si": 6215.020629702223
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://wellit.co.kr/product/detail.html?product_no=14",
+      "performance": 0.65,
+      "accessibility": 0.75,
+      "bestPractices": 0.79,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 7164.5349166666665,
+        "cls": 0.023291353281442672,
+        "tbt": 197.83333333333334,
+        "si": 7561.701061511431
+      }
+    },
+    {
+      "device": "mobile",
+      "url": "https://wellit.co.kr/product/detail.html?product_no=202",
+      "performance": 0.6266666666666666,
+      "accessibility": 0.75,
+      "bestPractices": 0.79,
+      "seo": 0.92,
+      "metrics": {
+        "lcp": 6791.926166666667,
+        "cls": 0.07131413957217107,
+        "tbt": 192.66666666666606,
+        "si": 8017.0335532690615
+      }
+    }
+  ],
+  "invalid": []
+}
