@@ -92,3 +92,4 @@ vendor.js 코드 스플리팅 + defer (TBT)
 - [2026-11-02] lactomedi.com 불필요하게 큰 이미지들을 불러오는 곳 크기 조정
 - [2026-12-21] celladix.co.kr 뱃지 이미지 aspect-ratio 지정 (CLS)
 - [2026-12-22] curicell.kr d_review_240325.png 이미지 크기 지정
+- [2026-12-22] celladix.co.kr, bifigen.com 프로모션 용 썸네일 Webp로 게시 (LCP)
