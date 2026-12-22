@@ -91,3 +91,4 @@ vendor.js 코드 스플리팅 + defer (TBT)
 - [2026-10-22] housweet.kr 상품 썸네일 aspect-ratio 적용
 - [2026-11-02] lactomedi.com 불필요하게 큰 이미지들을 불러오는 곳 크기 조정
 - [2026-12-21] celladix.co.kr 뱃지 이미지 aspect-ratio 지정 (CLS)
+- [2026-12-22] curicell.kr d_review_240325.png 이미지 크기 지정
