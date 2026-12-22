@@ -124,10 +124,20 @@ if (( HOUR < 15 || HOUR > 17 )); then
   exit 0
 fi
 
-# 가드 3 — 최근 6시간 내 이미 실행됐는가 (재부팅으로 인한 중복 트리거 방지)
+# 가드 3 — 이미 대기·실행 중인 실행이 있는가, 또는 최근 6시간 내 실행됐는가
+#   · 대기·실행 중: GitHub 예약 실행(cron)이 먼저 만들어져 VM 을 기다리는 경우. 여기서 또 걸면
+#     concurrency(cancel-in-progress) 때문에 그 실행이 취소되고, 이미 끝난 global 측정을
+#     버리고 다시 돈다 (2026-12-20 회차: 예약 실행이 부팅 11시간 전에 생성돼 6시간 조건을 통과).
+#   · 최근 6시간: 재부팅으로 인한 중복 트리거 방지.
+# cron 과 이 트리거는 서로의 예비다 — 예약 실행이 누락된 회차에만 여기서 건다.
 SINCE=$(date -u -d '6 hours ago' +%Y-%m-%dT%H:%M:%SZ)
 RUNS=$(curl -s --max-time 30 -H "$H_AUTH" -H "$H_ACC" "$API/runs?per_page=10")
 if [ -n "$RUNS" ] && echo "$RUNS" | jq -e . >/dev/null 2>&1; then
+  ACTIVE=$(echo "$RUNS" | jq -r '[.workflow_runs[]? | select(.status != "completed")] | length')
+  if [ "${ACTIVE:-0}" -gt 0 ]; then
+    note "건너뜀: 대기·실행 중인 실행 ${ACTIVE}건 (예약 실행이 이미 있음)"
+    exit 0
+  fi
   RECENT=$(echo "$RUNS" | jq -r --arg s "$SINCE" '[.workflow_runs[]? | select(.created_at > $s)] | length')
   if [ "${RECENT:-0}" -gt 0 ]; then
     note "건너뜀: 최근 6시간 내 실행 ${RECENT}건"
@@ -203,7 +213,7 @@ $(printf '\033[1;32m✔ 완료\033[0m')
   저장소   : $REPO
   워크플로 : $WORKFLOW ($REF)
   트리거   : 부팅 후 ${BOOT_DELAY}분
-  가드     : UTC 일·수 / 15~17시 / 최근 6시간 내 실행 없을 때만
+  가드     : UTC 일·수 / 15~17시 / 대기·실행 중인 실행도, 최근 6시간 내 실행도 없을 때만
 
 확인 명령
   systemctl list-timers 'lh-*'
@@ -211,10 +221,10 @@ $(printf '\033[1;32m✔ 완료\033[0m')
   sudo /usr/local/bin/lh-dispatch.sh   # 1회 수동 실행 (가드에 걸리면 건너뜀)
   sudo DRY_RUN=1 /usr/local/bin/lh-dispatch.sh   # 판정만 로그에 남김 (호출 안 함)
 
-다음 단계
-  이 트리거가 한 회차 정상 동작한 뒤에 lighthouse.yml 의 schedule(cron) 블록을 제거하세요.
-  둘을 같이 두면 GitHub 의 지연된 예약 실행이 중복 회차를 만들거나, concurrency 설정
-  (cancel-in-progress: true) 때문에 진행 중인 측정을 취소시킬 수 있습니다.
+cron 과의 관계
+  lighthouse.yml 의 schedule(cron)은 그대로 둡니다 — 서로의 예비입니다.
+  예약 실행이 이미 대기·실행 중이면 이 트리거는 건너뛰고, 예약 실행이 누락된 회차에만 겁니다.
+  PAT 가 만료돼 이 트리거가 멈춰도 예약 실행이 만들어지는 회차는 측정됩니다.
 
 주의
   PAT 만료 시 트리거가 조용히 멈춥니다 (journalctl 에 HTTP 401 로 남음).
